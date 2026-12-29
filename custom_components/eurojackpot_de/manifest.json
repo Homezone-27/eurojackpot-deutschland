@@ -1,0 +1,14 @@
+{
+  "domain": "eurojackpot_de",
+  "name": "Eurojackpot Deutschland",
+  "after_dependencies": ["frontend", "http", "panel_custom"],
+  "codeowners": ["@Homezone-27"],
+  "config_flow": true,
+  "documentation": "https://github.com/Homezone-27/eurojackpot-deutschland",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Homezone-27/eurojackpot-deutschland/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.3.0"
+}

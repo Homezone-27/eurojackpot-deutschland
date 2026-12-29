@@ -1,0 +1,163 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Eurojackpot",
+        "description": "No guarantee; only your lottery company's result counts. 18+. Gambling can be addictive.",
+        "data": {
+          "deadline": "Entry deadline",
+          "notify_services": "Notify",
+          "notify_no_win": "Also notify when nothing was won",
+          "reminder_minutes": "Reminder before the deadline (0 = off)",
+          "page_form": "Show the manual entry form on the Eurojackpot page",
+          "sidebar": "Show Eurojackpot in the sidebar"
+        },
+        "data_description": {
+          "deadline": "18:40 to 19:00 depending on the state.",
+          "notify_services": "For example mobile_app_my_phone.",
+          "reminder_minutes": "Only on draw days without a ticket.",
+          "page_form": "Only for the sidebar page; the card has its own switch.",
+          "sidebar": "When off, the page stays reachable through the card and the bookmark."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Eurojackpot",
+        "data": {
+          "deadline": "Entry deadline",
+          "notify_services": "Notify",
+          "notify_no_win": "Also notify when nothing was won",
+          "reminder_minutes": "Reminder before the deadline (0 = off)",
+          "page_form": "Show the manual entry form on the Eurojackpot page",
+          "sidebar": "Show Eurojackpot in the sidebar"
+        },
+        "data_description": {
+          "deadline": "18:40 to 19:00 depending on the state.",
+          "notify_services": "For example mobile_app_my_phone.",
+          "reminder_minutes": "Only on draw days without a ticket.",
+          "page_form": "Only for the sidebar page; the card has its own switch.",
+          "sidebar": "When off, the page stays reachable through the card and the bookmark."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "numbers": {
+        "name": "Winning numbers"
+      },
+      "next_draw": {
+        "name": "Next draw"
+      },
+      "deadline": {
+        "name": "Entry deadline"
+      },
+      "jackpot": {
+        "name": "Jackpot"
+      },
+      "tickets": {
+        "name": "Active tickets"
+      },
+      "result": {
+        "name": "Last result"
+      },
+      "stake": {
+        "name": "Stake"
+      },
+      "winnings": {
+        "name": "Winnings"
+      },
+      "balance": {
+        "name": "Balance"
+      },
+      "account": {
+        "name": "Account balance"
+      }
+    }
+  },
+  "selector": {
+    "days": {
+      "options": {
+        "tue": "Tuesday",
+        "fri": "Friday",
+        "both": "Tuesday and Friday"
+      }
+    }
+  },
+  "services": {
+    "add_ticket": {
+      "name": "Add ticket",
+      "description": "Adds a ticket for checking. Does not place a bet.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Display name."
+        },
+        "numbers": {
+          "name": "Rows",
+          "description": "One row per line."
+        },
+        "first_draw": {
+          "name": "First draw",
+          "description": "A Tuesday or Friday."
+        },
+        "draws": {
+          "name": "Number of draws",
+          "description": "0 = unlimited."
+        },
+        "days": {
+          "name": "Draw days",
+          "description": "Days the ticket is valid for."
+        },
+        "fee": {
+          "name": "Fee",
+          "description": "One-time fee."
+        }
+      }
+    },
+    "import_ticket": {
+      "name": "Import ticket",
+      "description": "Reads the copied text of a LOTTO Hessen ticket page.",
+      "fields": {
+        "text": {
+          "name": "Text",
+          "description": "Copied page text."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Display name."
+        },
+        "preview": {
+          "name": "Preview only",
+          "description": "Does not save."
+        }
+      }
+    },
+    "delete_ticket": {
+      "name": "Delete ticket",
+      "description": "Removes a ticket.",
+      "fields": {
+        "ticket_id": {
+          "name": "ID",
+          "description": "ID from the tickets sensor."
+        }
+      }
+    },
+    "set_balance": {
+      "name": "Set account balance",
+      "description": "Stores the last known account balance.",
+      "fields": {
+        "amount": {
+          "name": "Amount",
+          "description": "Balance in euros."
+        }
+      }
+    }
+  }
+}

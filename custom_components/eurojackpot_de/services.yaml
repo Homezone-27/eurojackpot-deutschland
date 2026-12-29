@@ -1,0 +1,19 @@
+add_ticket:
+  fields:
+    name: {example: Mein Schein, selector: {text: }}
+    numbers: {required: true, example: "3 14 25 36 47 + 2 9", selector: {text: {multiline: true}}}
+    first_draw: {required: true, selector: {date: }}
+    draws: {default: 1, selector: {number: {min: 0, max: 520, mode: box}}}
+    days: {default: both, selector: {select: {translation_key: days, options: [tue, fri, both]}}}
+    fee: {default: 0, selector: {number: {min: 0, max: 100, step: 0.01, unit_of_measurement: "€", mode: box}}}
+import_ticket:
+  fields:
+    text: {required: true, selector: {text: {multiline: true}}}
+    name: {selector: {text: }}
+    preview: {default: false, selector: {boolean: }}
+delete_ticket:
+  fields:
+    ticket_id: {required: true, selector: {text: }}
+set_balance:
+  fields:
+    amount: {required: true, example: 12.5, selector: {number: {min: 0, max: 200000000, step: 0.01, unit_of_measurement: "€", mode: box}}}

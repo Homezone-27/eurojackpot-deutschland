@@ -1,0 +1,57 @@
+# Eurojackpot Deutschland für Home Assistant
+
+Gewinnzahlen, deutsche Quoten, Jackpot und automatischer Vergleich mit deinen eigenen Scheinen.
+
+**Alle Angaben ohne Gewähr. Verbindlich ist ausschließlich das Ergebnis deiner Lottogesellschaft. Für falsche, fehlende oder verspätete Auswertungen und Meldungen wird keine Haftung übernommen.**
+
+Dieses Projekt ist inoffiziell und steht in keiner Verbindung zu Eurojackpot oder LOTTO. Es gibt keine Tipps ab und meldet sich in keinem Lotto-Konto an. Teilnahme ab 18 Jahren. Glücksspiel kann süchtig machen, Hilfe: https://www.check-dein-spiel.de
+
+## Installation
+**Über HACS / Marketplace als eigenes Repository:** `https://github.com/Homezone-27/eurojackpot-deutschland` mit dem Typ **Integration** hinzufügen, herunterladen und Home Assistant neu starten. Danach weiter mit Schritt 3.
+
+**Von Hand:**
+1. Ordner `custom_components/eurojackpot_de` nach `/config/custom_components/` kopieren.
+2. Home Assistant neu starten.
+3. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Eurojackpot Deutschland**.
+
+In der Seitenleiste erscheint danach **Eurojackpot**. Der Eintrag lässt sich in den Optionen der Integration ausschalten.
+
+## Schein von Lotto Hessen übernehmen
+1. Auf der Seite **Eurojackpot** den Knopf **An Home Assistant senden** einmalig in die Lesezeichenleiste ziehen.
+2. Bei Lotto Hessen selbst anmelden, **Spielscheine** öffnen und den Schein anklicken.
+3. Das Lesezeichen anklicken, Reihen prüfen, speichern.
+
+Übertragen werden Reihen, Laufzeit, Einsatz, Gebühr und das angezeigte Guthaben. Passwort, Kunden-, Auftrags- und Losnummer bleiben auf der Lotto-Seite. Am Handy lässt sich der Text des Scheins kopieren und einfügen. Andere Anbieter: Schein von Hand in der Dashboard-Karte eintragen, oder das Formular in den Optionen der Integration auch auf der Seite einblenden. Systemscheine werden nicht unterstützt.
+
+Das Lesezeichen gilt für die Adresse, unter der Home Assistant beim Ziehen geöffnet war.
+
+## Lotto-Guthaben
+Der Sensor **Lotto-Guthaben** zeigt den Betrag, der beim letzten Klick auf das Lesezeichen auf der Lotto-Seite stand. Er aktualisiert sich nicht von selbst. Den Zeitpunkt enthält das Attribut `updated_at`. Jeder Benutzer dieses Home Assistant kann den Betrag sehen.
+
+## Dashboard-Karte
+Karte hinzufügen und nach **Eurojackpot** suchen. Alle Optionen lassen sich im Editor einstellen, die Karte kann in beliebig vielen Dashboards liegen.
+```yaml
+type: custom:eurojackpot-de-card
+title: Eurojackpot
+show_tickets: true   # eigene Scheine
+show_prizes: true    # Quotentabelle
+show_sums: true      # Einsatz, Gewinne, Guthaben
+show_import: true    # Knopf "An Home Assistant senden"
+show_form: true      # Schein von Hand eintragen
+play_url: https://www.lotto-hessen.de/eurojackpot/normalschein
+```
+
+## Aktionen und Ereignisse
+| Name | Zweck |
+|---|---|
+| `eurojackpot_de.add_ticket` | Schein eintragen |
+| `eurojackpot_de.import_ticket` | Schein aus kopiertem Text übernehmen |
+| `eurojackpot_de.delete_ticket` | Schein löschen |
+| `eurojackpot_de.set_balance` | Lotto-Guthaben setzen |
+| Ereignis `eurojackpot_de_draw` | Neue Gewinnzahlen (`date`, `numbers`, `euro_numbers`, `text`) |
+| Ereignis `eurojackpot_de_ticket_result` | Ergebnis eines Scheins (`ticket`, `winning_rows`, `amount`, `prizes_pending`, `expired`, `message`) |
+
+Hat ein Schein gewonnen, bevor die Quoten feststehen, kommen zwei Meldungen: erst die Treffer, dann der Betrag.
+
+## Datenquellen
+Gewinnzahlen und Quoten: eurojackpot.com. Kommender Jackpot: Allwyn (Griechenland). Beide Schnittstellen sind nicht offiziell dokumentiert und können sich ändern.

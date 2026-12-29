@@ -1,0 +1,163 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Eurojackpot",
+        "description": "Alle Angaben ohne Gewähr. Verbindlich ist nur das Ergebnis deiner Lottogesellschaft. Glücksspiel kann süchtig machen, Teilnahme ab 18 Jahren, Hilfe: check-dein-spiel.de",
+        "data": {
+          "deadline": "Annahmeschluss",
+          "notify_services": "Meldungen an",
+          "notify_no_win": "Auch melden, wenn nichts gewonnen wurde",
+          "reminder_minutes": "Erinnerung vor Annahmeschluss (0 = aus)",
+          "page_form": "Schein von Hand auf der Seite Eurojackpot anzeigen",
+          "sidebar": "Eurojackpot in der Seitenleiste anzeigen"
+        },
+        "data_description": {
+          "deadline": "Je nach Bundesland zwischen 18:40 und 19:00 Uhr, in Hessen 19:00 Uhr.",
+          "notify_services": "Zum Beispiel mobile_app_mein_handy. Mehrere möglich.",
+          "reminder_minutes": "Nur an Ziehungstagen und nur, wenn kein Schein dafür eingetragen ist.",
+          "page_form": "Gilt nur für die Seite in der Seitenleiste. In der Dashboard-Karte gibt es einen eigenen Schalter.",
+          "sidebar": "Ausgeschaltet bleibt die Seite über die Karte und das Lesezeichen erreichbar."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Eurojackpot ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Eurojackpot",
+        "data": {
+          "deadline": "Annahmeschluss",
+          "notify_services": "Meldungen an",
+          "notify_no_win": "Auch melden, wenn nichts gewonnen wurde",
+          "reminder_minutes": "Erinnerung vor Annahmeschluss (0 = aus)",
+          "page_form": "Schein von Hand auf der Seite Eurojackpot anzeigen",
+          "sidebar": "Eurojackpot in der Seitenleiste anzeigen"
+        },
+        "data_description": {
+          "deadline": "Je nach Bundesland zwischen 18:40 und 19:00 Uhr, in Hessen 19:00 Uhr.",
+          "notify_services": "Zum Beispiel mobile_app_mein_handy. Mehrere möglich.",
+          "reminder_minutes": "Nur an Ziehungstagen und nur, wenn kein Schein dafür eingetragen ist.",
+          "page_form": "Gilt nur für die Seite in der Seitenleiste. In der Dashboard-Karte gibt es einen eigenen Schalter.",
+          "sidebar": "Ausgeschaltet bleibt die Seite über die Karte und das Lesezeichen erreichbar."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "numbers": {
+        "name": "Gewinnzahlen"
+      },
+      "next_draw": {
+        "name": "Nächste Ziehung"
+      },
+      "deadline": {
+        "name": "Annahmeschluss"
+      },
+      "jackpot": {
+        "name": "Jackpot"
+      },
+      "tickets": {
+        "name": "Aktive Scheine"
+      },
+      "result": {
+        "name": "Letztes Ergebnis"
+      },
+      "stake": {
+        "name": "Einsatz"
+      },
+      "winnings": {
+        "name": "Gewinne"
+      },
+      "balance": {
+        "name": "Saldo"
+      },
+      "account": {
+        "name": "Lotto-Guthaben"
+      }
+    }
+  },
+  "selector": {
+    "days": {
+      "options": {
+        "tue": "Dienstag",
+        "fri": "Freitag",
+        "both": "Dienstag und Freitag"
+      }
+    }
+  },
+  "services": {
+    "add_ticket": {
+      "name": "Schein eintragen",
+      "description": "Trägt einen Eurojackpot-Schein zum Vergleichen ein. Es wird kein Tipp abgegeben.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Anzeigename des Scheins."
+        },
+        "numbers": {
+          "name": "Reihen",
+          "description": "Eine Reihe pro Zeile, z. B. 3 14 25 36 47 + 2 9."
+        },
+        "first_draw": {
+          "name": "Erste Ziehung",
+          "description": "Ein Dienstag oder Freitag."
+        },
+        "draws": {
+          "name": "Anzahl Ziehungen",
+          "description": "0 = unbegrenzt."
+        },
+        "days": {
+          "name": "Spieltage",
+          "description": "An welchen Tagen der Schein gilt."
+        },
+        "fee": {
+          "name": "Bearbeitungsgebühr",
+          "description": "Einmalige Gebühr des Scheins."
+        }
+      }
+    },
+    "import_ticket": {
+      "name": "Schein aus Text übernehmen",
+      "description": "Liest den kopierten Text eines geöffneten Eurojackpot-Scheins von Lotto Hessen.",
+      "fields": {
+        "text": {
+          "name": "Text",
+          "description": "Kopierter Text der Scheinseite."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Anzeigename des Scheins."
+        },
+        "preview": {
+          "name": "Nur Vorschau",
+          "description": "Zeigt das Ergebnis, ohne zu speichern."
+        }
+      }
+    },
+    "delete_ticket": {
+      "name": "Schein löschen",
+      "description": "Entfernt einen Schein aus der Übersicht.",
+      "fields": {
+        "ticket_id": {
+          "name": "Kennung",
+          "description": "Kennung aus dem Sensor Aktive Scheine."
+        }
+      }
+    },
+    "set_balance": {
+      "name": "Lotto-Guthaben setzen",
+      "description": "Speichert das zuletzt abgelesene Guthaben.",
+      "fields": {
+        "amount": {
+          "name": "Betrag",
+          "description": "Guthaben in Euro."
+        }
+      }
+    }
+  }
+}
