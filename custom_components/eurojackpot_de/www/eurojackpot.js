@@ -109,14 +109,14 @@
           <label>Kopierter Text<textarea id="paste"></textarea></label><button id="check" style="margin-top:8px">Prüfen</button></details><div class="msg" id="imsg" role="status"></div>`;
 
   // Läuft auf der Lotto-Seite, erst nach Klick auf das Lesezeichen. Kunden-, Auftrags- und Losnummer bleiben dort.
-  const bookmarklet = () => `javascript:(()=>{const t=(document.querySelector('main')||document.body).innerText;const a=t.search(/\\d+\\s+Tipps?,/);const m=t.match(/Bearbeitungsgeb\\u00fchr:\\s*[\\d.,]+/);const g=document.body.textContent.match(/Guthaben Lotterien:?\\s*(?:Guthaben Schnelles\\s+Spiel:?\\s*)?([\\d.]+,\\d{2})/);const ok=a>=0&&m&&t.includes('Eurojackpot');if(!ok&&!g){alert('Bitte anmelden und einen Eurojackpot-Schein \\u00f6ffnen.');return}const x=ok?'Eurojackpot\\n'+t.slice(a,m.index+m[0].length).replace(/(Spielauftragsnummer|Losnummer):\\s*\\d+/g,''):'';const u='${location.origin}/eurojackpot#import='+encodeURIComponent(x)+(g?'&guthaben='+g[1].replace(/\\./g,'').replace(',','.'):'');let o=null;try{o=window.opener&&!window.opener.closed}catch(e){}if(o)window.open(u,'eurojackpot_ha');else location.href=u})()`;
+  const bookmarklet = () => `javascript:(()=>{const t=(document.querySelector('main')||document.body).innerText;const a=t.search(/\\d+\\s+Tipps?,/);const m=t.match(/Bearbeitungsgeb\\u00fchr:\\s*[\\d.,]+/);const g=document.body.textContent.match(/Guthaben Lotterien:?\\s*(?:Guthaben Schnelles\\s+Spiel:?\\s*)?([\\d.]+,\\d{2})/);const ok=a>=0&&m&&t.includes('Eurojackpot');if(!ok&&!g){alert('Bitte anmelden und einen Eurojackpot-Schein \\u00f6ffnen.');return}const x=ok?'Eurojackpot\\n'+t.slice(a,m.index+m[0].length).replace(/(Spielauftragsnummer|Losnummer):\\s*\\d+/g,''):'';const u='${location.origin}/eurojackpot#import='+encodeURIComponent(x)+(g?'&guthaben='+g[1].replace(/\\./g,'').replace(',','.'):'');let o=null;try{o=window.opener&&!window.opener.closed}catch(e){}if(o)window.open(u,'ha-main-window');else location.href=u})()`;
 
   class Base extends HTMLElement {
     _import() {
       const bm = this._q("#bm");
-      // Der Name verbindet beide Tabs: Das Lesezeichen findet so diesen Tab wieder, statt einen neuen zu öffnen.
+      // Über diesen Namen findet das Lesezeichen den Tab wieder. Home Assistant setzt ihn nach jedem Laden selbst.
       this._q("#lotto").onclick = (e) => {
-        window.name = "eurojackpot_ha";
+        if (window.name !== "ha-main-window") window.name = "ha-main-window";
         if (window.open(LOGIN, "eurojackpot_lotto")) e.preventDefault();
       };
       bm.href = bookmarklet();
