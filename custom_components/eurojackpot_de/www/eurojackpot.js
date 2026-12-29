@@ -104,7 +104,7 @@
   const IMPORT = `<ol><li><a href="${LOGIN}" target="_blank" rel="noopener">Lotto Hessen öffnen</a>, selbst anmelden und den Eurojackpot-Schein anklicken.</li>
           <li>Dort auf das Lesezeichen <strong>An Home Assistant senden</strong> klicken.</li><li>Hier die Reihen prüfen und speichern.</li></ol>
           <p class="small muted">Einmalig einrichten: Diesen Knopf mit der Maus in die Lesezeichenleiste ziehen. Dein Passwort bleibt auf der Lotto-Seite. Das Lesezeichen überträgt auch dein Guthaben, auf jeder Seite von Lotto Hessen, solange du angemeldet bist.</p>
-          <a class="btn" id="bm" draggable="true">An Home Assistant senden</a>
+          <a class="btn" id="bm" draggable="true">An Home Assistant senden</a><p class="small" style="margin:8px 0 0">Sendet an <strong id="bmhost"></strong>. Für eine andere Instanz oder Adresse den Knopf dort neu in die Leiste ziehen.</p>
           <details style="margin-top:12px"><summary>Ohne Lesezeichen, z. B. am Handy</summary><p class="small">Auf der Seite des Scheins alles markieren, kopieren und hier einfügen.</p>
           <label>Kopierter Text<textarea id="paste"></textarea></label><button id="check" style="margin-top:8px">Prüfen</button></details><div class="msg" id="imsg" role="status"></div>`;
 
@@ -115,6 +115,8 @@
     _import() {
       const bm = this._q("#bm");
       bm.href = bookmarklet();
+      bm.textContent = `An Home Assistant senden (${location.host})`;
+      this._q("#bmhost").textContent = location.origin;
       bm.onclick = (e) => { e.preventDefault(); this._say("#imsg", "Bitte in die Lesezeichenleiste ziehen und dann auf der Lotto-Seite anklicken."); };
       this._q("#check").onclick = () => this._preview(this._q("#paste").value);
     }
