@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta, tzinfo
 import aiohttp
 
 RESULT_URL = "https://www.eurojackpot.com/wlinfo/WL_InfoService"
-JACKPOT_URL = "https://api.opap.gr/draws/v3.0/5149/last-result-and-active"
+JACKPOT_URL = "https://api.opap.gr/draws/v3.0/5149"
 HEADERS = {"Accept": "application/json", "User-Agent": "Mozilla/5.0 (HomeAssistant eurojackpot_de)"}
 
 
@@ -39,10 +39,9 @@ def parse_draw(payload, day: date) -> dict | None:
             "complete": any(prizes.values())}
 
 
-def parse_jackpot(payload, tz: tzinfo) -> tuple[str, float] | None:
-    """Kommender Jackpot als (Ziehungstag, Betrag)."""
+def parse_jackpot(active, tz: tzinfo) -> tuple[str, float] | None:
+    """Jackpot einer Ziehung als (Ziehungstag, Betrag)."""
     try:
-        active = payload["active"]
         day = datetime.fromtimestamp(active["drawTime"] / 1000, tz).date().isoformat()
         amount = next(float(p["jackpot"]) for p in active["prizeCategories"] if p.get("id") == 1)
     except (KeyError, TypeError, ValueError, StopIteration):
@@ -69,5 +68,18 @@ class Client:
         return parse_draw(await self._get(RESULT_URL, {
             "client": "jsn", "gruppe": "ZahlenUndQuoten", "spielart": "EJ", "adg": "ja", "datum": day.isoformat()}), day)
 
-    async def jackpot(self, tz: tzinfo) -> tuple[str, float] | None:
-        return parse_jackpot(await self._get(JACKPOT_URL), tz)
+    async def jackpot(self, tz: tzinfo) -> list[tuple[str, float]]:
+        """Jackpots der offenen Ziehungen.
+
+        Nach Annahmeschluss führt die Quelle schon die übernächste Ziehung als aktiv, noch ohne Betrag.
+        Die geschlossene Ziehung dazwischen gibt es dann nur einzeln.
+        """
+        data = await self._get(f"{JACKPOT_URL}/last-result-and-active")
+        data = data if isinstance(data, dict) else {}
+        active, last = data.get("active") or {}, data.get("last") or {}
+        draws = [active]
+        first, upto = last.get("drawId"), active.get("drawId")
+        if isinstance(first, int) and isinstance(upto, int):
+            for number in range(max(first + 1, upto - 2), upto):
+                draws.append(await self._get(f"{JACKPOT_URL}/{number}"))
+        return [found for draw in draws if (found := parse_jackpot(draw, tz))]

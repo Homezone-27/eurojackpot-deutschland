@@ -80,7 +80,7 @@
     let list = s.tickets?.attributes.tickets || [];
     if (opt.active) list = list.filter((t) => !t.finished || (t.result && n.date === t.result.date));
     list = [...list].sort((a, b) => a.finished - b.finished || b.first.localeCompare(a.first));
-    return `<div class="top"><div><div class="muted small">Nächster Jackpot</div><div class="big">${jp ? `${(jp / 1e6).toLocaleString("de-DE", { maximumFractionDigits: 1 })} Mio. €` : "noch offen"}</div>
+    return `<div class="top"><div><div class="muted small">Nächster Jackpot</div><div class="big">${jp ? `${(jp / 1e6).toLocaleString("de-DE", { maximumFractionDigits: 1 })} Mio. €` : "wird ermittelt"}</div>
       <div class="small">${nx ? fmt(nx, { weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + " Uhr" : ""}</div>
       <div class="small muted">${dl ? `Annahmeschluss ${fmt(dl, { hour: "2-digit", minute: "2-digit" })} Uhr` : ""}</div></div>
       ${n.numbers ? `<div><div class="muted small" style="margin-bottom:6px">Gezogen am ${day(n.date)}</div>${balls(n.numbers, n.euro_numbers, n.numbers, n.euro_numbers)}</div>` : ""}</div>

@@ -7,7 +7,7 @@ from homeassistant.exceptions import ServiceValidationError
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_capture_events, async_mock_service
 
 from custom_components.eurojackpot_de import game
-from custom_components.eurojackpot_de.api import ApiError, parse_draw, parse_jackpot
+from custom_components.eurojackpot_de.api import ApiError, Client, parse_draw, parse_jackpot
 from custom_components.eurojackpot_de.const import DOMAIN
 
 TZ = ZoneInfo("Europe/Berlin")
@@ -97,8 +97,8 @@ def test_draw_and_evaluate():
     assert [x["class"] for x in r["rows"]] == [9, None, 11] and r["amount"] == 33.9 and not r["pending"]
     assert game.evaluate({"rows": game.parse_rows("8 29 34 1 2 + 2 3")}, parse_draw(payload(quotes={}), date(2026, 12, 25)))["pending"]
     assert len(game.CLASSES) == 12 and game.euro(1234567.5) == "1.234.567,50 €"
-    assert parse_jackpot({"active": {"drawTime": 1798569000000, "prizeCategories": [{"id": 1, "jackpot": 79e6}]}}, TZ) == ("2026-12-29", 79e6)
-    assert parse_jackpot({"active": None}, TZ) is None
+    assert parse_jackpot({"drawTime": 1798569000000, "prizeCategories": [{"id": 1, "jackpot": 79e6}]}, TZ) == ("2026-12-29", 79e6)
+    assert parse_jackpot(None, TZ) is None
 
 
 async def setup(hass, client, **options):
@@ -119,7 +119,7 @@ def client():
             return parse_draw(payload(day.isoformat(), inst.quotes), day) if day <= inst.until else None
         inst.until = date(2026, 12, 25)
         inst.draw = AsyncMock(side_effect=draw)
-        inst.jackpot = AsyncMock(return_value=("2026-12-29", 79e6))
+        inst.jackpot = AsyncMock(return_value=[("2026-12-29", 79e6)])
         yield inst
 
 
@@ -216,3 +216,15 @@ async def test_balance(hass, client):
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert float(state(hass, "account").state) == 12.5 and state(hass, "account").attributes["updated_at"]
+
+
+async def test_jackpot_after_deadline():
+    """Echte Lage nach Annahmeschluss: 295 ist aktiv ohne Betrag, 294 geschlossen mit Jackpot."""
+    draw = lambda n, t, j: {"drawId": n, "drawTime": t, "prizeCategories": [{"id": 1, "jackpot": j}]}
+    replies = {"last-result-and-active": {"last": draw(293, 1798223400000, 68e6), "active": draw(295, 1798828200000, 0.0)},
+               "294": draw(294, 1798569000000, 79e6)}
+    c = Client(None)
+    c._get = AsyncMock(side_effect=lambda url, params=None: replies[url.rsplit("/", 1)[1]])
+    assert await c.jackpot(TZ) == [("2026-12-29", 79e6)]
+    replies["last-result-and-active"] = {"last": draw(294, 1798569000000, 79e6), "active": draw(295, 1798828200000, 87e6)}
+    assert await c.jackpot(TZ) == [("2027-01-01", 87e6)]

@@ -113,8 +113,8 @@ class EurojackpotCoordinator(DataUpdateCoordinator[dict]):
         if failed:
             _LOGGER.warning("Ziehungsdaten gerade nicht erreichbar, zeige gespeicherten Stand: %s", failed)
         try:
-            if jp := await self.client.jackpot(self.tz):
-                self.jackpots = {k: v for k, v in self.jackpots.items() if k >= now.date().isoformat()} | {jp[0]: jp[1]}
+            found = dict(await self.client.jackpot(self.tz))
+            self.jackpots = {k: v for k, v in (self.jackpots | found).items() if k >= now.date().isoformat()}
         except ApiError as err:
             _LOGGER.debug("Jackpot nicht erreichbar: %s", err)
 
