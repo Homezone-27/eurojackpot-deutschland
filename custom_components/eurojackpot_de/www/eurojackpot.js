@@ -101,19 +101,24 @@
 
   const signature = (hass) => Object.values(read(hass)).map((s) => s && s.last_updated + s.state).join("|");
 
-  const IMPORT = `<ol><li><a href="${LOGIN}" target="_blank" rel="noopener">Lotto Hessen öffnen</a>, selbst anmelden und den Eurojackpot-Schein anklicken.</li>
+  const IMPORT = `<ol><li><a id="lotto" href="${LOGIN}" target="_blank">Lotto Hessen öffnen</a>, selbst anmelden und den Eurojackpot-Schein anklicken.</li>
           <li>Dort auf das Lesezeichen <strong>An Home Assistant senden</strong> klicken.</li><li>Hier die Reihen prüfen und speichern.</li></ol>
-          <p class="small muted">Einmalig einrichten: Diesen Knopf mit der Maus in die Lesezeichenleiste ziehen. Dein Passwort bleibt auf der Lotto-Seite. Home Assistant öffnet sich im selben Tab, mit „Zurück“ kommst du wieder zu Lotto. Das Lesezeichen überträgt auch dein Guthaben, auf jeder Seite von Lotto Hessen, solange du angemeldet bist.</p>
+          <p class="small muted">Einmalig einrichten: Diesen Knopf mit der Maus in die Lesezeichenleiste ziehen. Dein Passwort bleibt auf der Lotto-Seite. Öffnest du Lotto Hessen über den Link oben, landen die Daten wieder in diesem Tab. Das Lesezeichen überträgt auch dein Guthaben, auf jeder Seite von Lotto Hessen, solange du angemeldet bist.</p>
           <a class="btn" id="bm" draggable="true">An Home Assistant senden</a><p class="small" style="margin:8px 0 0">Sendet an <strong id="bmhost"></strong>. Für eine andere Instanz oder Adresse den Knopf dort neu in die Leiste ziehen.</p>
           <details style="margin-top:12px"><summary>Ohne Lesezeichen, z. B. am Handy</summary><p class="small">Auf der Seite des Scheins alles markieren, kopieren und hier einfügen.</p>
           <label>Kopierter Text<textarea id="paste"></textarea></label><button id="check" style="margin-top:8px">Prüfen</button></details><div class="msg" id="imsg" role="status"></div>`;
 
   // Läuft auf der Lotto-Seite, erst nach Klick auf das Lesezeichen. Kunden-, Auftrags- und Losnummer bleiben dort.
-  const bookmarklet = () => `javascript:(()=>{const t=(document.querySelector('main')||document.body).innerText;const a=t.search(/\\d+\\s+Tipps?,/);const m=t.match(/Bearbeitungsgeb\\u00fchr:\\s*[\\d.,]+/);const g=document.body.textContent.match(/Guthaben Lotterien:?\\s*(?:Guthaben Schnelles\\s+Spiel:?\\s*)?([\\d.]+,\\d{2})/);const ok=a>=0&&m&&t.includes('Eurojackpot');if(!ok&&!g){alert('Bitte anmelden und einen Eurojackpot-Schein \\u00f6ffnen.');return}const x=ok?'Eurojackpot\\n'+t.slice(a,m.index+m[0].length).replace(/(Spielauftragsnummer|Losnummer):\\s*\\d+/g,''):'';location.href='${location.origin}/eurojackpot#import='+encodeURIComponent(x)+(g?'&guthaben='+g[1].replace(/\\./g,'').replace(',','.'):'')})()`;
+  const bookmarklet = () => `javascript:(()=>{const t=(document.querySelector('main')||document.body).innerText;const a=t.search(/\\d+\\s+Tipps?,/);const m=t.match(/Bearbeitungsgeb\\u00fchr:\\s*[\\d.,]+/);const g=document.body.textContent.match(/Guthaben Lotterien:?\\s*(?:Guthaben Schnelles\\s+Spiel:?\\s*)?([\\d.]+,\\d{2})/);const ok=a>=0&&m&&t.includes('Eurojackpot');if(!ok&&!g){alert('Bitte anmelden und einen Eurojackpot-Schein \\u00f6ffnen.');return}const x=ok?'Eurojackpot\\n'+t.slice(a,m.index+m[0].length).replace(/(Spielauftragsnummer|Losnummer):\\s*\\d+/g,''):'';const u='${location.origin}/eurojackpot#import='+encodeURIComponent(x)+(g?'&guthaben='+g[1].replace(/\\./g,'').replace(',','.'):'');let o=null;try{o=window.opener&&!window.opener.closed}catch(e){}if(o)window.open(u,'eurojackpot_ha');else location.href=u})()`;
 
   class Base extends HTMLElement {
     _import() {
       const bm = this._q("#bm");
+      // Der Name verbindet beide Tabs: Das Lesezeichen findet so diesen Tab wieder, statt einen neuen zu öffnen.
+      this._q("#lotto").onclick = (e) => {
+        window.name = "eurojackpot_ha";
+        if (window.open(LOGIN, "eurojackpot_lotto")) e.preventDefault();
+      };
       bm.href = bookmarklet();
       bm.textContent = `An Home Assistant senden (${location.host})`;
       this._q("#bmhost").textContent = location.origin;
