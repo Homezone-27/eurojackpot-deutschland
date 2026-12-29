@@ -1,6 +1,7 @@
 /* Eurojackpot Deutschland: Seite und Dashboard-Karte */
 (() => {
-  if (customElements.get("eurojackpot-de-panel")) return;
+  if (window.__eurojackpotDe) return;
+  window.__eurojackpotDe = true;
   const DOMAIN = "eurojackpot_de";
   const LOGIN = "https://www.lotto-hessen.de/mein-lotto/spielscheine/spielscheine";
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -247,7 +248,12 @@
     connectedCallback() { if (this._hash) { window.addEventListener("hashchange", this._hash); this._hash(); } }
     disconnectedCallback() { window.removeEventListener("hashchange", this._hash); }
   }
-  customElements.define("eurojackpot-de-panel", Panel);
-  customElements.define("eurojackpot-de-card", Card);
+  // Home Assistant ersetzt beim Start das Verzeichnis der Elemente. Wer sich vorher einträgt, geht verloren.
+  const register = () => {
+    if (!customElements.get("eurojackpot-de-panel")) customElements.define("eurojackpot-de-panel", Panel);
+    if (!customElements.get("eurojackpot-de-card")) customElements.define("eurojackpot-de-card", Card);
+  };
+  if (customElements.get("home-assistant") || !document.querySelector("home-assistant")) register();
+  else customElements.whenDefined("home-assistant").then(register);
   (window.customCards = window.customCards || []).push({ type: "eurojackpot-de-card", name: "Eurojackpot", description: "Jackpot, Gewinnzahlen, Quoten, eigene Scheine und Eingabe von Hand", preview: true });
 })();

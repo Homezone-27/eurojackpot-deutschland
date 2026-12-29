@@ -6,6 +6,8 @@ Gewinnzahlen, deutsche Quoten, Jackpot und automatischer Vergleich mit deinen ei
 
 Dieses Projekt ist inoffiziell und steht in keiner Verbindung zu Eurojackpot oder LOTTO. Es gibt keine Tipps ab und meldet sich in keinem Lotto-Konto an. Teilnahme ab 18 Jahren. Glücksspiel kann süchtig machen, Hilfe: https://www.check-dein-spiel.de
 
+![Seite Eurojackpot mit Demo-Daten](docs/seite.png)
+
 ## Installation
 **Über HACS / Marketplace als eigenes Repository:** `https://github.com/Homezone-27/eurojackpot-deutschland` mit dem Typ **Integration** hinzufügen, herunterladen und Home Assistant neu starten. Danach weiter mit Schritt 3.
 
@@ -27,10 +29,14 @@ Wird Lotto Hessen über den Link auf der Seite oder in der Karte geöffnet, land
 
 Das Lesezeichen sendet immer an die Adresse samt Port, unter der Home Assistant beim Ziehen geöffnet war. Sie steht in Klammern im Namen. Wer mehrere Instanzen oder Adressen nutzt, zieht den Knopf in jeder einmal in die Leiste.
 
+![Vorschau vor dem Speichern](docs/vorschau.png)
+
 ## Lotto-Guthaben
 Der Sensor **Lotto-Guthaben** zeigt den Betrag, der beim letzten Klick auf das Lesezeichen auf der Lotto-Seite stand. Er aktualisiert sich nicht von selbst. Den Zeitpunkt enthält das Attribut `updated_at`. Jeder Benutzer dieses Home Assistant kann den Betrag sehen.
 
 ## Dashboard-Karte
+<img src="docs/karte.png" alt="Karte mit Quoten und Demo-Scheinen" width="380"> <img src="docs/karte-klein.png" alt="Karte nur mit Jackpot und Gewinnzahlen" width="380">
+
 Karte hinzufügen und nach **Eurojackpot** suchen. Alle Optionen lassen sich im Editor einstellen, die Karte kann in beliebig vielen Dashboards liegen.
 ```yaml
 type: custom:eurojackpot-de-card
@@ -54,6 +60,8 @@ play_url: https://www.lotto-hessen.de/eurojackpot/normalschein
 | Ereignis `eurojackpot_de_ticket_result` | Ergebnis eines Scheins (`ticket`, `winning_rows`, `amount`, `prizes_pending`, `expired`, `message`) |
 
 Hat ein Schein gewonnen, bevor die Quoten feststehen, kommen zwei Meldungen: erst die Treffer, dann der Betrag.
+
+*Alle Bilder zeigen Demo-Daten.*
 
 ## Datenquellen
 Gewinnzahlen und Quoten: eurojackpot.com. Kommender Jackpot: Allwyn (Griechenland). Beide Schnittstellen sind nicht offiziell dokumentiert und können sich ändern.
