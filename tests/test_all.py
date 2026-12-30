@@ -192,13 +192,16 @@ async def test_reminder(hass, client, freezer):
     freezer.move_to(at(2026, 12, 29, 18, 0, 1))
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
-    assert len(calls) == 1 and "79 Mio" in calls[0].data["message"]
+    text = calls[0].data["message"]
+    assert len(calls) == 1 and "19:00 Uhr" in text and "süchtig" in text and "Mio" not in text  # neutral, mit Hinweis
 
 
 async def test_config_and_options(hass, client):
     r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     assert r["type"] == "form"
-    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"state": "bb"})
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"state": "bb", "confirm": False})
+    assert r["step_id"] == "user" and r["errors"] == {"confirm": "not_confirmed"}  # ohne Bestätigung keine Einrichtung
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"state": "bb", "confirm": True})
     assert r["step_id"] == "settings" and r["data_schema"]({})["deadline"] == "18:40:00"
     r = await hass.config_entries.flow.async_configure(r["flow_id"], {"deadline": "18:45:00", "notify_services": ["mobile_app_a"], "notify_no_win": True, "reminder_minutes": 0})
     assert r["type"] == "create_entry"

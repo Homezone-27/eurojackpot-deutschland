@@ -3,9 +3,10 @@
     "step": {
       "user": {
         "title": "Eurojackpot",
-        "description": "Alle Angaben ohne Gewähr. Verbindlich ist nur das Ergebnis deiner Lottogesellschaft. Glücksspiel kann süchtig machen, Teilnahme ab 18 Jahren, Hilfe: check-dein-spiel.de",
+        "description": "Inoffiziell, keine Verbindung zu Eurojackpot oder einer Lottogesellschaft. Alle Angaben ohne Gewähr und ohne Haftung, verbindlich ist nur das Ergebnis deiner Lottogesellschaft. Teilnahme ab 18 Jahren. Glücksspiel kann süchtig machen. Hilfe: check-dein-spiel.de, Telefon 0800 1372700 (kostenlos und anonym).",
         "data": {
-          "state": "Bundesland"
+          "state": "Bundesland",
+          "confirm": "Ich bin mindestens 18 Jahre alt und habe die Hinweise gelesen."
         },
         "data_description": {
           "state": "Bestimmt die Lotto-Seite, den Annahmeschluss und das Einlesen von Scheinen."
@@ -32,6 +33,9 @@
     },
     "abort": {
       "single_instance_allowed": "Eurojackpot ist bereits eingerichtet."
+    },
+    "error": {
+      "not_confirmed": "Bitte bestätige die Hinweise."
     }
   },
   "options": {

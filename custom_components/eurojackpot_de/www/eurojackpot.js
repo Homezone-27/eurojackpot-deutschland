@@ -102,7 +102,7 @@
       ${opt.tickets === false ? "" : list.length ? list.map((t) => ticketHtml(t, opt.del)).join("") : `<div class="ticket muted">Kein aktueller Schein eingetragen.</div>`}
       ${opt.sums === false ? "" : `      <div class="sum small"><span>Einsatz <strong>${eur(val(s.stake))}</strong></span><span>Gewinne <strong>${eur(val(s.winnings))}</strong></span><span>Saldo <strong>${eur(val(s.balance))}</strong></span></div>
       ${val(s.account) !== null ? `<p class="small" style="margin:10px 0 0">Lotto-Guthaben <strong>${eur(val(s.account))}</strong> <span class="muted">Stand ${fmt(s.account.attributes.updated_at, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })} Uhr</span></p>` : ""}`}
-      <p class="muted small" style="margin:12px 0 0">Alle Angaben ohne Gewähr. Ab 18. Hilfe bei Spielsucht: <a href="https://www.check-dein-spiel.de" target="_blank" rel="noopener">check-dein-spiel.de</a></p>`;
+      <p class="muted small" style="margin:12px 0 0">Inoffiziell, alle Angaben ohne Gewähr. Teilnahme ab 18 Jahren. Glücksspiel kann süchtig machen. Hilfe: <a href="https://www.check-dein-spiel.de" target="_blank" rel="noopener">check-dein-spiel.de</a>, Telefon 0800 1372700 (kostenlos und anonym)</p>`;
   }
   const FORM = `<form id="form">
           <label>Reihen, eine pro Zeile<textarea name="numbers" required placeholder="3 14 25 36 47 + 2 9"></textarea></label>

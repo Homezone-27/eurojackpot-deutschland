@@ -25,9 +25,9 @@ Bitte lies vor der Nutzung die [rechtlichen Hinweise](#rechtliche-hinweise).
 1. Ordner `custom_components/eurojackpot_de` nach `/config/custom_components/` kopieren.
 2. Home Assistant neu starten.
 3. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Eurojackpot Deutschland**.
-4. Bundesland auswählen. Daraus ergeben sich die Lotto-Seite und der Annahmeschluss, beides lässt sich später in den Optionen ändern.
+4. Hinweise bestätigen und Bundesland auswählen. Aus dem Bundesland ergeben sich die Lotto-Seite und der Annahmeschluss, beides lässt sich später in den Optionen ändern.
 
-<img src="docs/bundesland.png" alt="Auswahl des Bundeslands bei der Einrichtung" width="420">
+<img src="docs/bundesland.png" alt="Hinweise bestätigen und Bundesland auswählen" width="420">
 
 In der Seitenleiste erscheint danach **Eurojackpot**. Der Eintrag lässt sich in den Optionen der Integration ausschalten.
 

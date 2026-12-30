@@ -3,9 +3,10 @@
     "step": {
       "user": {
         "title": "Eurojackpot",
-        "description": "No guarantee; only your lottery company's result counts. 18+. Gambling can be addictive.",
+        "description": "Unofficial, not affiliated with Eurojackpot or any lottery company. No guarantee and no liability: only your lottery company's result counts. Participation from age 18. Gambling can be addictive. Help in Germany: check-dein-spiel.de, phone 0800 1372700 (free, anonymous).",
         "data": {
-          "state": "Federal state"
+          "state": "Federal state",
+          "confirm": "I am at least 18 years old and have read this notice."
         },
         "data_description": {
           "state": "Sets the lottery website, entry deadline and ticket import."
@@ -32,6 +33,9 @@
     },
     "abort": {
       "single_instance_allowed": "Already configured."
+    },
+    "error": {
+      "not_confirmed": "Please confirm the notice."
     }
   },
   "options": {

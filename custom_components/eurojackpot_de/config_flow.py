@@ -6,7 +6,7 @@ from homeassistant.config_entries import ConfigFlow, OptionsFlow
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector as sel
 
-from .const import (CONF_DEADLINE, CONF_NOTIFY, CONF_NOTIFY_LOSS, CONF_PAGE_FORM, CONF_REMINDER, CONF_SIDEBAR,
+from .const import (CONF_CONFIRM, CONF_DEADLINE, CONF_NOTIFY, CONF_NOTIFY_LOSS, CONF_PAGE_FORM, CONF_REMINDER, CONF_SIDEBAR,
                     CONF_STATE, DOMAIN, NAME)
 from .lands import LANDS, land_of
 
@@ -35,10 +35,14 @@ class EurojackpotConfigFlow(ConfigFlow, domain=DOMAIN):
         self._state: dict = {}
 
     async def async_step_user(self, user_input=None):
+        errors = {}
         if user_input is not None:
-            self._state = user_input
-            return await self.async_step_settings()
-        return self.async_show_form(step_id="user", data_schema=vol.Schema({vol.Required(CONF_STATE): STATE}))
+            if user_input[CONF_CONFIRM]:
+                self._state = {CONF_STATE: user_input[CONF_STATE]}
+                return await self.async_step_settings()
+            errors[CONF_CONFIRM] = "not_confirmed"
+        schema = vol.Schema({vol.Required(CONF_STATE): STATE, vol.Required(CONF_CONFIRM, default=False): sel.BooleanSelector()})
+        return self.async_show_form(step_id="user", errors=errors, data_schema=self.add_suggested_values_to_schema(schema, user_input))
 
     async def async_step_settings(self, user_input=None):
         if user_input is not None:

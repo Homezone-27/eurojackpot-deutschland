@@ -8,6 +8,7 @@ CONF_NOTIFY_LOSS = "notify_no_win"
 CONF_PAGE_FORM = "page_form"
 CONF_SIDEBAR = "sidebar"
 CONF_REMINDER = "reminder_minutes"
+CONF_CONFIRM = "confirm"
 CONF_STATE = "state"
 
 PRICE_PER_ROW = 2.0

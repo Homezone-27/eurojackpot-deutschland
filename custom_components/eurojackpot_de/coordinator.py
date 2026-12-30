@@ -213,9 +213,10 @@ class EurojackpotCoordinator(DataUpdateCoordinator[dict]):
             self._cancel_reminder = None
             if any(game.covers(t, day) for t in self.tickets):
                 return
-            jackpot = self.jackpots.get(day.isoformat())
-            await self._notify("Eurojackpot", f"Heute ist Ziehung{f', Jackpot {jackpot / 1e6:.0f} Mio. €' if jackpot else ''}. "
-                               f"Kein Schein eingetragen, Annahmeschluss {self._deadline(day):%H:%M} Uhr.")
+            # Bewusst ohne Jackpot: eine Erinnerung, keine Aufforderung zum Spielen.
+            await self._notify("Eurojackpot", f"Heute ist Ziehung, Annahmeschluss {self._deadline(day):%H:%M} Uhr. "
+                               "In Home Assistant ist dafür kein Schein eingetragen. "
+                               "Ab 18 Jahren. Glücksspiel kann süchtig machen, Hilfe: check-dein-spiel.de")
 
         self._cancel_reminder = async_track_point_in_time(self.hass, remind, at)
 
@@ -238,4 +239,4 @@ def result_text(r: dict, ended: bool = False) -> str:
         wins = [f"Reihe {i}: {x['text']}{' (' + game.euro(x['amount']) + ')' if x['amount'] else ''}"
                 for i, x in enumerate(r["rows"], 1) if x["class"]]
         body = "; ".join(wins) + ". " + ("Die Quoten folgen." if r["pending"] else f"Gewinn zusammen {game.euro(r['amount'])}.")
-    return head + body + (" Der Schein ist abgelaufen." if ended else "") + (" Ohne Gewähr." if r["wins"] else "")
+    return head + body + (" Der Schein ist abgelaufen." if ended else "") + " Ohne Gewähr."
