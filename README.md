@@ -17,6 +17,8 @@ Dieses Projekt ist inoffiziell und steht in keiner Verbindung zu Eurojackpot ode
 3. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Eurojackpot Deutschland**.
 4. Bundesland auswählen. Daraus ergeben sich die Lotto-Seite und der Annahmeschluss, beides lässt sich später in den Optionen ändern.
 
+<img src="docs/bundesland.png" alt="Auswahl des Bundeslands bei der Einrichtung" width="420">
+
 In der Seitenleiste erscheint danach **Eurojackpot**. Der Eintrag lässt sich in den Optionen der Integration ausschalten.
 
 ## Aktualisieren
@@ -53,7 +55,13 @@ Das Lesezeichen schickt den Text des Scheins nur an dein eigenes Home Assistant.
 
 Das Lesezeichen sendet immer an die Adresse samt Port, unter der Home Assistant beim Ziehen geöffnet war. Sie steht in Klammern im Namen. Wer mehrere Instanzen oder Adressen nutzt, zieht den Knopf in jeder einmal in die Leiste. Wer von einer Version vor 1.5.0 kommt und nicht in Hessen spielt, zieht ihn einmal neu.
 
-![Vorschau vor dem Speichern](docs/vorschau.png)
+**Hessen:** Der Schein wird vollständig erkannt.
+
+![Vorschau mit Lotto Hessen](docs/vorschau.png)
+
+**Andere Bundesländer:** Die Vorschau lässt sich ändern, nicht erkannte Angaben werden genannt. Beispiel mit erfundenem Text.
+
+![Änderbare Vorschau für andere Bundesländer](docs/vorschau-andere.png)
 
 ## Lotto-Guthaben
 Nur mit Lotto Hessen. Der Sensor **Lotto-Guthaben** zeigt den Betrag, der beim letzten Klick auf das Lesezeichen auf der Lotto-Seite stand. Er aktualisiert sich nicht von selbst. Den Zeitpunkt enthält das Attribut `updated_at`. Jeder Benutzer dieses Home Assistant kann den Betrag sehen.
