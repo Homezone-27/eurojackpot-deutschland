@@ -1,12 +1,22 @@
 # Eurojackpot Deutschland für Home Assistant
 
-Gewinnzahlen, deutsche Quoten, Jackpot und automatischer Vergleich mit deinen eigenen Scheinen.
+**Inoffizielles, privates Projekt.** Zeigt Gewinnzahlen, deutsche Quoten und den Jackpot und vergleicht sie mit deinen eigenen, bereits gespielten Scheinen.
 
-**Alle Angaben ohne Gewähr. Verbindlich ist ausschließlich das Ergebnis deiner Lottogesellschaft. Für falsche, fehlende oder verspätete Auswertungen und Meldungen wird keine Haftung übernommen.**
+> [!WARNING]
+> **Teilnahme ab 18 Jahren. Glücksspiel kann süchtig machen.**
+> Hilfe: https://www.check-dein-spiel.de oder 0800 1372700 (kostenlos und anonym, Beratungstelefon des BIÖG).
 
-Dieses Projekt ist inoffiziell und steht in keiner Verbindung zu Eurojackpot oder LOTTO. Es gibt keine Tipps ab und meldet sich in keinem Lotto-Konto an. Teilnahme ab 18 Jahren. Glücksspiel kann süchtig machen, Hilfe: https://www.check-dein-spiel.de
+> [!IMPORTANT]
+> **Alle Angaben ohne Gewähr.** Verbindlich ist ausschließlich das Ergebnis deiner Lottogesellschaft. Prüfe jeden Schein dort selbst und wirf nie einen Schein nur wegen einer Anzeige in Home Assistant weg.
+
+Bitte lies vor der Nutzung die [rechtlichen Hinweise](#rechtliche-hinweise).
 
 ![Seite Eurojackpot mit Demo-Daten](docs/seite.png)
+
+## Was läuft automatisch?
+**Automatisch:** Gewinnzahlen, Quoten und Jackpot abrufen, eigene Scheine vergleichen, Meldungen senden.
+
+**Von Hand:** Jeder neue Schein wird einmal übernommen, per Lesezeichen, kopiertem Text oder Formular. Ein Schein über mehrere Ziehungen oder ein Dauerschein wird danach bei jeder Ziehung automatisch verglichen. Ein automatischer Abruf aus dem Lotto-Konto ist nicht möglich.
 
 ## Installation
 **Über HACS / Marketplace als eigenes Repository:** `https://github.com/Homezone-27/eurojackpot-deutschland` mit dem Typ **Integration** hinzufügen, herunterladen und Home Assistant neu starten. Danach weiter mit Schritt 3.
@@ -97,3 +107,20 @@ Hat ein Schein gewonnen, bevor die Quoten feststehen, kommen zwei Meldungen: ers
 
 ## Datenquellen
 Gewinnzahlen und Quoten: eurojackpot.com. Kommender Jackpot: Allwyn (Griechenland). Beide Schnittstellen sind nicht offiziell dokumentiert und können sich ändern.
+
+## Rechtliche Hinweise
+**Keine Verbindung zu den Anbietern.** Das Projekt wird weder von Eurojackpot, LOTTO oder den Landeslotteriegesellschaften betrieben noch von ihnen unterstützt oder geprüft. Eurojackpot, LOTTO und andere Namen und Marken gehören ihren jeweiligen Inhabern. Sie werden nur genannt, um zu beschreiben, wofür die Integration gedacht ist. Offizielle Logos werden nicht verwendet.
+
+**Kein Glücksspielangebot und keine Werbung.** Die Integration veranstaltet und vermittelt kein Glücksspiel, gibt keine Tipps ab, nimmt keine Einsätze an und zahlt keine Gewinne aus. Sie meldet sich in keinem Lotto-Konto an. Links zu Lotto-Seiten führen zur jeweiligen Landeslotteriegesellschaft. Es gibt dafür keine Provision, keine Partnerlinks und keine Werbung. Das Projekt soll niemanden zum Spielen auffordern.
+
+**Teilnahme ab 18 Jahren.** Die Integration richtet sich nur an Erwachsene. Die Gewinnchance auf den Hauptgewinn liegt bei etwa 1 zu 140 Millionen. Vergangene Ziehungen und die Zufallsreihe im Eingabeformular verbessern diese Chance nicht.
+
+**Hilfe bei Spielsucht.** Beratungstelefon des BIÖG (früher BZgA): 0800 1372700, kostenlos und anonym. Selbsttest und Online-Beratung: https://www.check-dein-spiel.de
+
+**Ohne Gewähr.** Gewinnzahlen, Quoten, Jackpot, Annahmeschluss, Vergleich und Meldungen können falsch, unvollständig oder verspätet sein oder ausfallen. Verbindlich ist ausschließlich die Auskunft deiner Lottogesellschaft. Achte selbst auf Fristen für Abgabe und Gewinnabholung.
+
+**Haftung.** Die Software wird kostenlos und ohne Garantie bereitgestellt, siehe [LICENSE](LICENSE). Soweit gesetzlich zulässig, wird keine Haftung für Schäden übernommen, etwa für entgangene Gewinne, verpasste Fristen oder Einsätze.
+
+**Datenschutz.** Scheine und Guthaben bleiben in deinem Home Assistant. Der Entwickler erhält keine Daten. Beim Abruf der Ziehungen sehen die Datenquellen wie bei jedem Seitenaufruf deine IP-Adresse. Beachte beim Lesezeichen auch die Nutzungsbedingungen deiner Lottogesellschaft.
+
+**Rechteinhaber:** Bei Bedenken bitte ein [Issue](https://github.com/Homezone-27/eurojackpot-deutschland/issues) eröffnen.
