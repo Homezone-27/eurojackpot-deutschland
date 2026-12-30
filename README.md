@@ -23,7 +23,7 @@ In der Seitenleiste erscheint danach **Eurojackpot**. Der Eintrag lässt sich in
 2. In Home Assistant auf **Lotto Hessen öffnen** klicken, dort selbst anmelden, **Spielscheine** öffnen und den Schein anklicken.
 3. Das Lesezeichen anklicken, Reihen prüfen, speichern.
 
-Wird Lotto Hessen über den Link auf der Seite oder in der Karte geöffnet, landen die Daten wieder im offenen Home-Assistant-Tab. Sonst öffnet sich Home Assistant im Lotto-Tab.
+Wird Lotto Hessen über den Link auf der Seite oder in der Karte geöffnet, landen die Daten wieder im offenen Home-Assistant-Tab. Beim Start aus der Dashboard-Karte erscheint die Prüfung direkt in dieser Karte. Sonst öffnet sich Home Assistant im Lotto-Tab.
 
 Übertragen werden Reihen, Laufzeit, Einsatz, Gebühr und das angezeigte Guthaben. Passwort, Kunden-, Auftrags- und Losnummer bleiben auf der Lotto-Seite. Am Handy lässt sich der Text des Scheins kopieren und einfügen. Andere Anbieter: Schein von Hand in der Dashboard-Karte eintragen, oder das Formular in den Optionen der Integration auch auf der Seite einblenden. Systemscheine werden nicht unterstützt.
 

@@ -8,6 +8,16 @@
   const eur = (n, d = 2) => Number(n || 0).toLocaleString("de-DE", { style: "currency", currency: "EUR", minimumFractionDigits: d, maximumFractionDigits: d });
   const day = (iso) => new Date(iso + "T12:00").toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
   const DAYS = { "1": "Di", "4": "Fr", "1,4": "Di + Fr" };
+  // Über welche Karte Lotto Hessen geöffnet wurde. Der Import landet dann wieder in diesem Dashboard statt auf der Seite.
+  const BACK = "eurojackpot_de_back", BACK_MS = 2 * 60 * 60 * 1000;
+  const setBack = (path) => { try { path ? localStorage.setItem(BACK, JSON.stringify({ path, at: Date.now() })) : localStorage.removeItem(BACK); } catch { /* ohne Speicher bleibt es bei der Seite */ } };
+  const takeBack = () => {
+    let b = null;
+    try { b = JSON.parse(localStorage.getItem(BACK)); } catch { /* unlesbar */ }
+    setBack(null);
+    return b && /^\/[^/\\]/.test(b.path) && Date.now() - b.at < BACK_MS ? b.path : null;
+  };
+  const isLotto = (url) => /^https:\/\/www\.lotto-hessen\.de\//.test(url);
   const FIELDS = ["numbers", "next_draw", "deadline", "jackpot", "tickets", "stake", "winnings", "balance", "account"];
 
   const CSS = `
@@ -116,9 +126,10 @@
     _import() {
       const bm = this._q("#bm");
       // Über diesen Namen findet das Lesezeichen den Tab wieder. Home Assistant setzt ihn nach jedem Laden selbst.
-      this._q("#lotto").onclick = (e) => {
+      for (const a of this.shadowRoot.querySelectorAll("#lotto,#play")) if (isLotto(a.href)) a.onclick = (e) => {
+        setBack(this._back?.());
         if (window.name !== "ha-main-window") window.name = "ha-main-window";
-        if (window.open(LOGIN, "eurojackpot_lotto")) e.preventDefault();
+        if (window.open(a.href, "eurojackpot_lotto")) e.preventDefault();
       };
       bm.href = bookmarklet();
       bm.textContent = `An Home Assistant senden (${location.host})`;
@@ -126,10 +137,20 @@
       bm.onclick = (e) => { e.preventDefault(); this._say("#imsg", "Bitte in die Lesezeichenleiste ziehen und dann auf der Lotto-Seite anklicken."); };
       this._q("#check").onclick = () => this._preview(this._q("#paste").value);
     }
+    _takeHash() {
+      if (!location.hash.startsWith("#import=")) return;
+      const [raw, money] = location.hash.slice(8).split("&guthaben=");
+      let t = "";
+      try { t = decodeURIComponent(raw); } catch { /* unlesbar */ }
+      history.replaceState(history.state, "", location.pathname + location.search);
+      const amount = /^\d+(\.\d{1,2})?$/.test(money || "") ? Number(money) : null;
+      if (amount !== null) this._run("#bmsg", () => this._call("set_balance", { amount }, false), `Lotto-Guthaben aktualisiert: ${eur(amount)}.`);
+      if (t || amount === null) this._preview(t);
+    }
     async _preview(text) {
       const t = await this._run("#imsg", () => this._call("import_ticket", { text, preview: true }), "");
       const box = this._q("#prev");
-      if (!t) { box.hidden = true; this._q("#imsg").scrollIntoView({ block: "center" }); return; }
+      if (!t) { box.hidden = true; const d = this._q("#imp"); if (d) d.open = true; this._q("#imsg").scrollIntoView({ block: "center" }); return; }
       box.hidden = false;
       box.innerHTML = `<h2>${t.exists ? "Dieser Schein ist schon eingetragen" : "Stimmt dieser Schein?"}</h2><p>${t.rows.length} Reihen, ${DAYS[t.days.join()]}, ${t.draws === 1 ? "1 Ziehung am " + day(t.first) : `${t.draws} Ziehungen vom ${day(t.first)} bis ${day(t.last)}`}. Einsatz ${eur(t.rows.length * 2 * t.draws + t.fee)} inklusive ${eur(t.fee)} Gebühr.</p>
         ${t.rows.map((r) => `<div class="row sm">${balls(r.main, r.euro, [], [])}</div>`).join("")}
@@ -137,7 +158,7 @@
         <div class="act">${t.exists ? "" : `<button id="ps">Schein speichern</button>`}<button class="plain" id="pc">${t.exists ? "Schließen" : "Verwerfen"}</button></div><div class="msg" id="pmsg" role="status"></div>`;
       this._q("#pc").onclick = () => { box.hidden = true; };
       const save = this._q("#ps");
-      if (save) save.onclick = async () => { save.disabled = true; if (await this._run("#pmsg", () => this._call("import_ticket", { text, name: this._q("#pn").value }), "")) { box.hidden = true; this._say("#imsg", "Schein gespeichert."); } else save.disabled = false; };
+      if (save) save.onclick = async () => { save.disabled = true; if (await this._run("#pmsg", () => this._call("import_ticket", { text, name: this._q("#pn").value }), "")) { box.hidden = true; this._say(this._q("#imp")?.open === false ? "#bmsg" : "#imsg", "Schein gespeichert."); } else save.disabled = false; };
       box.scrollIntoView({ block: "start" });
     }
     _q(s) { return this.shadowRoot.querySelector(s); }
@@ -177,6 +198,13 @@
       return { schema: [{ name: "title", selector: { text: {} } }, bool("show_tickets"), bool("show_prizes"), bool("show_sums"), bool("show_import"), bool("show_form"), { name: "play_url", selector: { text: {} } }], computeLabel: (x) => T[x.name] };
     }
     getCardSize() { return 6; }
+    _back() { return location.pathname; }
+    connectedCallback() {
+      this._onHash = () => { if (this.shadowRoot && this._q("#bm")) this._takeHash(); };
+      window.addEventListener("hashchange", this._onHash);
+      this._onHash();
+    }
+    disconnectedCallback() { window.removeEventListener("hashchange", this._onHash); }
     set hass(h) {
       this._h = h;
       const c = this._c || (this._c = {}), sig = signature(h);
@@ -184,12 +212,13 @@
       if (!this._q("#view")) {
         const url = /^https:\/\//.test(c.play_url || "") ? c.play_url : "https://www.eurojackpot.de";
         this.shadowRoot.innerHTML = `<style>${CSS} ha-card{display:block;padding:16px} .foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}</style><ha-card><h2>${esc(c.title || "Eurojackpot")}</h2><div id="view"></div>
-          ${c.show_import === false ? "" : `<div id="prev" hidden style="margin-top:12px;border-top:1px solid var(--divider-color);padding-top:14px"></div><details id="imp" style="margin-top:12px;border-top:1px solid var(--divider-color);padding-top:8px"><summary><strong>Schein von Lotto Hessen holen</strong></summary><div style="padding-top:8px">${IMPORT}</div></details>`}
+          ${c.show_import === false ? "" : `<div class="msg" id="bmsg" role="status"></div><div id="prev" hidden style="margin-top:12px;border-top:1px solid var(--divider-color);padding-top:14px"></div><details id="imp" style="margin-top:12px;border-top:1px solid var(--divider-color);padding-top:8px"><summary><strong>Schein von Lotto Hessen holen</strong></summary><div style="padding-top:8px">${IMPORT}</div></details>`}
           ${c.show_form === false ? "" : `<details id="entry" style="margin-top:12px;border-top:1px solid var(--divider-color);padding-top:8px"><summary><strong>Schein von Hand eintragen</strong></summary>${FORM}</details>`}
-          <div class="foot"><a class="btn plain" href="/eurojackpot">Alle Scheine</a><a class="btn plain" href="${esc(url)}" target="_blank" rel="noopener">Zur Lotto-Seite</a></div></ha-card>`;
+          <div class="foot"><a class="btn plain" href="/eurojackpot">Alle Scheine</a><a class="btn plain" id="play" href="${esc(url)}" target="_blank" rel="noopener">Zur Lotto-Seite</a></div></ha-card>`;
         if (this._q("#bm")) this._import();
         if (this._q("#form")) this._form();
         this._sig = null;
+        if (this._q("#bm") && this.isConnected) this._takeHash();
       }
       if (sig === this._sig) return;
       this._sig = sig;
@@ -234,13 +263,10 @@
       };
       this._hash = () => {
         if (!location.hash.startsWith("#import=")) return;
-        const [raw, money] = location.hash.slice(8).split("&guthaben=");
-        let t = "";
-        try { t = decodeURIComponent(raw); } catch { /* unlesbar */ }
-        history.replaceState(history.state, "", location.pathname);
-        const amount = /^\d+(\.\d{1,2})?$/.test(money || "") ? Number(money) : null;
-        if (amount !== null) this._run("#bmsg", () => this._call("set_balance", { amount }, false), `Lotto-Guthaben aktualisiert: ${eur(amount)}.`);
-        if (t || amount === null) this._preview(t);
+        const back = takeBack();
+        if (!back) { this._takeHash(); return; }
+        history.replaceState(null, "", back + location.hash);
+        window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: true } }));
       };
       window.addEventListener("hashchange", this._hash);
       this._hash();
