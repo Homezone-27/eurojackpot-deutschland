@@ -18,6 +18,15 @@ Dieses Projekt ist inoffiziell und steht in keiner Verbindung zu Eurojackpot ode
 
 In der Seitenleiste erscheint danach **Eurojackpot**. Der Eintrag lässt sich in den Optionen der Integration ausschalten.
 
+## Aktualisieren
+**Über HACS / Marketplace:** Neue Versionen werden dort angezeigt. Herunterladen, Home Assistant neu starten und das Dashboard im Browser mit **Strg + F5** neu laden. Eigene Repositorys werden nur etwa alle zwei Tage geprüft, über **Informationen aktualisieren** im Eintrag geht es sofort.
+
+**Bisher von Hand installiert?** Das Repository wie oben hinzufügen und herunterladen. Der vorhandene Ordner wird überschrieben, danach neu starten.
+
+Die Integration muss zum Aktualisieren nicht gelöscht werden. Scheine, Guthaben und Einstellungen bleiben erhalten.
+
+Solange es auf GitHub keine Releases gibt, zeigt der Marketplace statt der Versionsnummer die Kurznummer des Commits, zum Beispiel `2426a46`. Die Versionsnummer steht in `custom_components/eurojackpot_de/manifest.json`.
+
 ## Schein von Lotto Hessen übernehmen
 1. Auf der Seite **Eurojackpot** den Knopf **An Home Assistant senden** einmalig in die Lesezeichenleiste ziehen.
 2. In Home Assistant auf **Lotto Hessen öffnen** klicken, dort selbst anmelden, **Spielscheine** öffnen und den Schein anklicken.
