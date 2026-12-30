@@ -44,7 +44,7 @@ MONEY = {"device_class": SensorDeviceClass.MONETARY, "native_unit_of_measurement
 SENSORS = (
     Desc(key="numbers", icon="mdi:numeric", value=lambda d: d["last"] and numbers_text(d["last"]), attrs=_draw_attrs),
     Desc(key="next_draw", device_class=SensorDeviceClass.TIMESTAMP, value=lambda d: d["next"]),
-    Desc(key="deadline", device_class=SensorDeviceClass.TIMESTAMP, value=lambda d: d["deadline"]),
+    Desc(key="deadline", device_class=SensorDeviceClass.TIMESTAMP, value=lambda d: d["deadline"], attrs=lambda d: d["state"]),
     Desc(key="jackpot", icon="mdi:treasure-chest", device_class=SensorDeviceClass.MONETARY,
          native_unit_of_measurement=CURRENCY_EURO, suggested_display_precision=0, value=lambda d: d["jackpot"]),
     Desc(key="tickets", icon="mdi:ticket-confirmation", value=lambda d: sum(not t["finished"] for t in d["tickets"]),

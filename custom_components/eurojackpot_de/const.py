@@ -8,8 +8,8 @@ CONF_NOTIFY_LOSS = "notify_no_win"
 CONF_PAGE_FORM = "page_form"
 CONF_SIDEBAR = "sidebar"
 CONF_REMINDER = "reminder_minutes"
+CONF_STATE = "state"
 
-DEFAULT_DEADLINE = "19:00:00"
 PRICE_PER_ROW = 2.0
 MAX_ROWS = 30
 HISTORY_DAYS = 365      # so weit zurück werden Ziehungen für Scheine nachgeladen

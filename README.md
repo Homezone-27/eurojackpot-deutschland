@@ -15,6 +15,7 @@ Dieses Projekt ist inoffiziell und steht in keiner Verbindung zu Eurojackpot ode
 1. Ordner `custom_components/eurojackpot_de` nach `/config/custom_components/` kopieren.
 2. Home Assistant neu starten.
 3. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Eurojackpot Deutschland**.
+4. Bundesland auswählen. Daraus ergeben sich die Lotto-Seite und der Annahmeschluss, beides lässt sich später in den Optionen ändern.
 
 In der Seitenleiste erscheint danach **Eurojackpot**. Der Eintrag lässt sich in den Optionen der Integration ausschalten.
 
@@ -27,21 +28,35 @@ Die Integration muss zum Aktualisieren nicht gelöscht werden. Scheine, Guthaben
 
 Solange es auf GitHub keine Releases gibt, zeigt der Marketplace statt der Versionsnummer die Kurznummer des Commits, zum Beispiel `2426a46`. Die Versionsnummer steht in `custom_components/eurojackpot_de/manifest.json`.
 
-## Schein von Lotto Hessen übernehmen
+## Bundesländer
+| Funktion | Bundesweit |
+|---|---|
+| Gewinnzahlen, Quoten, Jackpot, Vergleich, Meldungen | ja |
+| Schein von Hand eintragen | ja |
+| Schein per Lesezeichen oder kopiertem Text | **Hessen geprüft**, andere Bundesländer **experimentell** |
+| Guthaben auslesen | nur Hessen |
+
+Außerhalb von Hessen sucht die Integration im Text der Lotto-Seite nach Reihen aus 5 Zahlen und 2 Eurozahlen. Alles erscheint zuerst in einer Vorschau, in der sich Reihen, Datum, Laufzeit und Gebühr ändern lassen. Zeigt eine Seite die Zahlen nur als Grafik oder als angekreuztes Zahlenfeld, bleibt die Eingabe von Hand.
+
+**Dein Bundesland klappt nicht richtig?** Kopierter Text eines Scheins hilft beim Anpassen, gern als Issue. **Vorher unbedingt Name, Kunden-, Auftrags- und Losnummer entfernen.**
+
+Der voreingestellte Annahmeschluss ist der für das Online-Spiel laut lotto.de. In der Annahmestelle kann er früher sein.
+
+## Schein von der Lotto-Seite übernehmen
 1. Auf der Seite **Eurojackpot** den Knopf **An Home Assistant senden** einmalig in die Lesezeichenleiste ziehen.
-2. In Home Assistant auf **Lotto Hessen öffnen** klicken, dort selbst anmelden, **Spielscheine** öffnen und den Schein anklicken.
+2. In Home Assistant auf **… öffnen** klicken, bei deiner Lottogesellschaft selbst anmelden und den gespielten Schein öffnen.
 3. Das Lesezeichen anklicken, Reihen prüfen, speichern.
 
-Wird Lotto Hessen über den Link auf der Seite oder in der Karte geöffnet, landen die Daten wieder im offenen Home-Assistant-Tab. Beim Start aus der Dashboard-Karte erscheint die Prüfung direkt in dieser Karte. Sonst öffnet sich Home Assistant im Lotto-Tab.
+Wird die Lotto-Seite über den Link auf der Seite oder in der Karte geöffnet, landen die Daten wieder im offenen Home-Assistant-Tab. Beim Start aus der Dashboard-Karte erscheint die Prüfung direkt in dieser Karte. Sonst öffnet sich Home Assistant im Lotto-Tab.
 
-Übertragen werden Reihen, Laufzeit, Einsatz, Gebühr und das angezeigte Guthaben. Passwort, Kunden-, Auftrags- und Losnummer bleiben auf der Lotto-Seite. Am Handy lässt sich der Text des Scheins kopieren und einfügen. Andere Anbieter: Schein von Hand in der Dashboard-Karte eintragen, oder das Formular in den Optionen der Integration auch auf der Seite einblenden. Systemscheine werden nicht unterstützt.
+Das Lesezeichen schickt den Text des Scheins nur an dein eigenes Home Assistant. Passwort, lange Nummern (Kunden-, Auftrags- und Losnummer), IBAN und E-Mail-Adressen lässt es weg. Gespeichert werden Reihen, Laufzeit und Gebühr. Am Handy lässt sich der Text des Scheins kopieren und einfügen. Das Formular für die Eingabe von Hand gibt es in der Dashboard-Karte und über die Optionen auch auf der Seite. Systemscheine werden nicht unterstützt.
 
-Das Lesezeichen sendet immer an die Adresse samt Port, unter der Home Assistant beim Ziehen geöffnet war. Sie steht in Klammern im Namen. Wer mehrere Instanzen oder Adressen nutzt, zieht den Knopf in jeder einmal in die Leiste.
+Das Lesezeichen sendet immer an die Adresse samt Port, unter der Home Assistant beim Ziehen geöffnet war. Sie steht in Klammern im Namen. Wer mehrere Instanzen oder Adressen nutzt, zieht den Knopf in jeder einmal in die Leiste. Wer von einer Version vor 1.5.0 kommt und nicht in Hessen spielt, zieht ihn einmal neu.
 
 ![Vorschau vor dem Speichern](docs/vorschau.png)
 
 ## Lotto-Guthaben
-Der Sensor **Lotto-Guthaben** zeigt den Betrag, der beim letzten Klick auf das Lesezeichen auf der Lotto-Seite stand. Er aktualisiert sich nicht von selbst. Den Zeitpunkt enthält das Attribut `updated_at`. Jeder Benutzer dieses Home Assistant kann den Betrag sehen.
+Nur mit Lotto Hessen. Der Sensor **Lotto-Guthaben** zeigt den Betrag, der beim letzten Klick auf das Lesezeichen auf der Lotto-Seite stand. Er aktualisiert sich nicht von selbst. Den Zeitpunkt enthält das Attribut `updated_at`. Jeder Benutzer dieses Home Assistant kann den Betrag sehen.
 
 ## Dashboard-Karte
 <img src="docs/karte.png" alt="Karte mit Quoten und Demo-Scheinen" width="380"> <img src="docs/karte-klein.png" alt="Karte nur mit Jackpot und Gewinnzahlen" width="380">
@@ -55,7 +70,7 @@ show_prizes: true    # Quotentabelle
 show_sums: true      # Einsatz, Gewinne, Guthaben
 show_import: true    # Knopf "An Home Assistant senden"
 show_form: true      # Schein von Hand eintragen
-play_url: https://www.lotto-hessen.de/eurojackpot/normalschein
+play_url: https://www.lotto-hessen.de/eurojackpot/normalschein   # optional, sonst die Seite deines Bundeslands
 ```
 
 ## Aktionen und Ereignisse

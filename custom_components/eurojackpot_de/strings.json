@@ -5,6 +5,15 @@
         "title": "Eurojackpot",
         "description": "No guarantee; only your lottery company's result counts. 18+. Gambling can be addictive.",
         "data": {
+          "state": "Federal state"
+        },
+        "data_description": {
+          "state": "Sets the lottery website, entry deadline and ticket import."
+        }
+      },
+      "settings": {
+        "title": "Eurojackpot",
+        "data": {
           "deadline": "Entry deadline",
           "notify_services": "Notify",
           "notify_no_win": "Also notify when nothing was won",
@@ -13,7 +22,7 @@
           "sidebar": "Show Eurojackpot in the sidebar"
         },
         "data_description": {
-          "deadline": "18:40 to 19:00 depending on the state.",
+          "deadline": "Preset to your state's online deadline. Shops may close earlier.",
           "notify_services": "For example mobile_app_my_phone.",
           "reminder_minutes": "Only on draw days without a ticket.",
           "page_form": "Only for the sidebar page; the card has its own switch.",
@@ -30,6 +39,7 @@
       "init": {
         "title": "Eurojackpot",
         "data": {
+          "state": "Federal state",
           "deadline": "Entry deadline",
           "notify_services": "Notify",
           "notify_no_win": "Also notify when nothing was won",
@@ -38,7 +48,8 @@
           "sidebar": "Show Eurojackpot in the sidebar"
         },
         "data_description": {
-          "deadline": "18:40 to 19:00 depending on the state.",
+          "state": "Changing it also applies the usual deadline unless you edit the time yourself.",
+          "deadline": "Preset to your state's online deadline. Shops may close earlier.",
           "notify_services": "For example mobile_app_my_phone.",
           "reminder_minutes": "Only on draw days without a ticket.",
           "page_form": "Only for the sidebar page; the card has its own switch.",
@@ -123,7 +134,7 @@
     },
     "import_ticket": {
       "name": "Import ticket",
-      "description": "Reads the copied text of a LOTTO Hessen ticket page.",
+      "description": "Reads the copied text of a ticket page. Exact for Lotto Hessen, preview only for other sites.",
       "fields": {
         "text": {
           "name": "Text",

@@ -5,6 +5,15 @@
         "title": "Eurojackpot",
         "description": "Alle Angaben ohne Gewähr. Verbindlich ist nur das Ergebnis deiner Lottogesellschaft. Glücksspiel kann süchtig machen, Teilnahme ab 18 Jahren, Hilfe: check-dein-spiel.de",
         "data": {
+          "state": "Bundesland"
+        },
+        "data_description": {
+          "state": "Bestimmt die Lotto-Seite, den Annahmeschluss und das Einlesen von Scheinen."
+        }
+      },
+      "settings": {
+        "title": "Eurojackpot",
+        "data": {
           "deadline": "Annahmeschluss",
           "notify_services": "Meldungen an",
           "notify_no_win": "Auch melden, wenn nichts gewonnen wurde",
@@ -13,7 +22,7 @@
           "sidebar": "Eurojackpot in der Seitenleiste anzeigen"
         },
         "data_description": {
-          "deadline": "Je nach Bundesland zwischen 18:40 und 19:00 Uhr, in Hessen 19:00 Uhr.",
+          "deadline": "Voreingestellt ist der Online-Annahmeschluss deines Bundeslands. In der Annahmestelle kann er früher sein.",
           "notify_services": "Zum Beispiel mobile_app_mein_handy. Mehrere möglich.",
           "reminder_minutes": "Nur an Ziehungstagen und nur, wenn kein Schein dafür eingetragen ist.",
           "page_form": "Gilt nur für die Seite in der Seitenleiste. In der Dashboard-Karte gibt es einen eigenen Schalter.",
@@ -30,6 +39,7 @@
       "init": {
         "title": "Eurojackpot",
         "data": {
+          "state": "Bundesland",
           "deadline": "Annahmeschluss",
           "notify_services": "Meldungen an",
           "notify_no_win": "Auch melden, wenn nichts gewonnen wurde",
@@ -38,7 +48,8 @@
           "sidebar": "Eurojackpot in der Seitenleiste anzeigen"
         },
         "data_description": {
-          "deadline": "Je nach Bundesland zwischen 18:40 und 19:00 Uhr, in Hessen 19:00 Uhr.",
+          "state": "Beim Wechsel wird der übliche Annahmeschluss übernommen, wenn du die Uhrzeit nicht selbst änderst.",
+          "deadline": "Voreingestellt ist der Online-Annahmeschluss deines Bundeslands. In der Annahmestelle kann er früher sein.",
           "notify_services": "Zum Beispiel mobile_app_mein_handy. Mehrere möglich.",
           "reminder_minutes": "Nur an Ziehungstagen und nur, wenn kein Schein dafür eingetragen ist.",
           "page_form": "Gilt nur für die Seite in der Seitenleiste. In der Dashboard-Karte gibt es einen eigenen Schalter.",
@@ -123,7 +134,7 @@
     },
     "import_ticket": {
       "name": "Schein aus Text übernehmen",
-      "description": "Liest den kopierten Text eines geöffneten Eurojackpot-Scheins von Lotto Hessen.",
+      "description": "Liest den kopierten Text eines geöffneten Eurojackpot-Scheins. Genau erkannt wird Lotto Hessen, bei anderen Seiten nur als Vorschau.",
       "fields": {
         "text": {
           "name": "Text",

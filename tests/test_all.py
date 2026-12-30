@@ -198,12 +198,14 @@ async def test_reminder(hass, client, freezer):
 async def test_config_and_options(hass, client):
     r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     assert r["type"] == "form"
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"state": "bb"})
+    assert r["step_id"] == "settings" and r["data_schema"]({})["deadline"] == "18:40:00"
     r = await hass.config_entries.flow.async_configure(r["flow_id"], {"deadline": "18:45:00", "notify_services": ["mobile_app_a"], "notify_no_win": True, "reminder_minutes": 0})
     assert r["type"] == "create_entry"
     await hass.async_block_till_done()
     entry = hass.config_entries.async_entries(DOMAIN)[0]
     r = await hass.config_entries.options.async_init(entry.entry_id)
-    r = await hass.config_entries.options.async_configure(r["flow_id"], {"deadline": "19:00:00", "notify_no_win": False, "reminder_minutes": 30})
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {"state": "bb", "deadline": "19:00:00", "notify_no_win": False, "reminder_minutes": 30})
     assert r["type"] == "create_entry"
     await hass.async_block_till_done()
     assert await hass.config_entries.async_remove(entry.entry_id)
@@ -228,3 +230,58 @@ async def test_jackpot_after_deadline():
     assert await c.jackpot(TZ) == [("2026-12-29", 79e6)]
     replies["last-result-and-active"] = {"last": draw(294, 1798569000000, 79e6), "active": draw(295, 1798828200000, 87e6)}
     assert await c.jackpot(TZ) == [("2027-01-01", 87e6)]
+
+
+GENERIC = """EUROJACKPOT
+Feld 1
+3
+14
+25
+36
+47
+Eurozahlen
+2
+9
+Laufzeit: 2 Wochen (Di + Fr)
+Erste Ziehung
+Dienstag, 05.01.2027
+"""
+
+
+def test_any_text():
+    t = game.read_ticket(GENERIC, "bw")
+    assert t["draft"] and t["rows"] == [{"main": [3, 14, 25, 36, 47], "euro": [2, 9]}]
+    assert (t["first"], t["days"], t["draws"], t["fee"]) == ("2027-01-05", [1, 4], 4, None)
+    line = game.read_ticket("Eurojackpot\nTipp 1: 3 14 25 36 47 + 2 9\nTipp 2: 1 2 3 4 5 + 1 12", "nw")
+    assert len(line["rows"]) == 2 and line["first"] is None and line["days"] is None
+    drawn = game.read_ticket("Eurojackpot\nGewinnzahlen vom 29.12.2026\n6 7 21 35 47 + 4 12\nReihe A 1 2 3 4 5 + 1 2", "by")
+    assert drawn["rows"] == [{"main": [1, 2, 3, 4, 5], "euro": [1, 2]}] and drawn["first"] is None
+    assert "draft" not in game.read_ticket(PAGE, "bw")
+    grid = "Eurojackpot\n" + "\n".join(map(str, range(1, 51))) + "\n" + "\n".join(map(str, range(1, 13)))
+    for bad in ("", "Lotto 6aus49\n1 2 3 4 5 6 7", grid, "Eurojackpot\nTipp 1: 1 2 3 4 5 6 + 1 2"):
+        with pytest.raises(game.TicketError):
+            game.read_ticket(bad, "bw")
+    with pytest.raises(game.TicketError):
+        game.read_ticket(GENERIC, "he")
+
+
+def test_lands():
+    from custom_components.eurojackpot_de.lands import LANDS
+    assert len(LANDS) == 16 and all(x.url.startswith("https://www.") and "18:40:00" <= x.deadline <= "19:00:00" for x in LANDS.values())
+
+
+async def test_state(hass, client, freezer):
+    freezer.move_to(at(2026, 12, 29, 18, 20))
+    entry = await setup(hass, client)      # Eintrag aus einer alten Version ohne Bundesland
+    a = state(hass, "deadline").attributes
+    assert (a["state_code"], a["import_tested"]) == ("he", True) and state(hass, "deadline").state == "2026-12-29T18:00:00+00:00"
+    r = await hass.config_entries.options.async_init(entry.entry_id)
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {"state": "ni", "deadline": "19:00:00", "notify_no_win": True, "reminder_minutes": 0})
+    await hass.async_block_till_done()
+    a = state(hass, "deadline").attributes
+    assert entry.options["deadline"] == "18:50:00" and a["lottery"] == "Lotto Niedersachsen" and not a["import_tested"]
+    call = lambda **k: hass.services.async_call(DOMAIN, "import_ticket", {"text": GENERIC, **k}, blocking=True, return_response=True)
+    assert (await call(preview=True))["draft"]
+    with pytest.raises(ServiceValidationError):
+        await call()
+    assert state(hass, "tickets").attributes["tickets"] == []

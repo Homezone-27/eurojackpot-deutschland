@@ -3,7 +3,6 @@
   if (window.__eurojackpotDe) return;
   window.__eurojackpotDe = true;
   const DOMAIN = "eurojackpot_de";
-  const LOGIN = "https://www.lotto-hessen.de/mein-lotto/spielscheine/spielscheine";
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const eur = (n, d = 2) => Number(n || 0).toLocaleString("de-DE", { style: "currency", currency: "EUR", minimumFractionDigits: d, maximumFractionDigits: d });
   const day = (iso) => new Date(iso + "T12:00").toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
@@ -17,7 +16,7 @@
     setBack(null);
     return b && /^\/[^/\\]/.test(b.path) && Date.now() - b.at < BACK_MS ? b.path : null;
   };
-  const isLotto = (url) => /^https:\/\/www\.lotto-hessen\.de\//.test(url);
+  const base = (url) => { try { return new URL(url).hostname.split(".").slice(-2).join("."); } catch { return ""; } };
   const FIELDS = ["numbers", "next_draw", "deadline", "jackpot", "tickets", "stake", "winnings", "balance", "account"];
 
   const CSS = `
@@ -53,6 +52,11 @@
       if (e.platform === DOMAIN && FIELDS.includes(e.translation_key)) out[e.translation_key] = hass.states[e.entity_id];
     return out;
   }
+  // Bundesland aus den Einstellungen der Integration, steht als Attribut am Sensor Annahmeschluss
+  const landOf = (hass) => {
+    const a = read(hass).deadline?.attributes || {};
+    return { code: a.state_code || "he", lottery: a.lottery || "Lotto Hessen", url: /^https:\/\//.test(a.lotto_url || "") ? a.lotto_url : "https://www.lotto-hessen.de/mein-lotto/spielscheine/spielscheine", tested: a.import_tested !== false };
+  };
   const val = (s) => (s && !["unknown", "unavailable"].includes(s.state) ? s.state : null);
 
   function ticketHtml(t, del) {
@@ -112,21 +116,41 @@
 
   const signature = (hass) => Object.values(read(hass)).map((s) => s && s.last_updated + s.state).join("|");
 
-  const IMPORT = `<ol><li><a id="lotto" href="${LOGIN}" target="_blank">Lotto Hessen öffnen</a>, selbst anmelden und den Eurojackpot-Schein anklicken.</li>
+  const IMPORT = `<p class="small" id="exp" hidden><strong>Experimentell:</strong> Geprüft ist das Einlesen bisher nur mit Lotto Hessen. Vergleiche die Vorschau bitte genau mit deinem Schein.</p>
+          <ol><li><a id="lotto" target="_blank" rel="noopener"><span class="land"></span> öffnen</a>, selbst anmelden und den Eurojackpot-Schein anklicken.</li>
           <li>Dort auf das Lesezeichen <strong>An Home Assistant senden</strong> klicken.</li><li>Hier die Reihen prüfen und speichern.</li></ol>
-          <p class="small muted">Einmalig einrichten: Diesen Knopf mit der Maus in die Lesezeichenleiste ziehen. Dein Passwort bleibt auf der Lotto-Seite. Öffnest du Lotto Hessen über den Link oben, landen die Daten wieder in diesem Tab. Das Lesezeichen überträgt auch dein Guthaben, auf jeder Seite von Lotto Hessen, solange du angemeldet bist.</p>
+          <p class="small muted">Einmalig einrichten: Diesen Knopf mit der Maus in die Lesezeichenleiste ziehen. Er funktioniert in allen Bundesländern. Dein Passwort bleibt auf der Lotto-Seite. Öffnest du die Lotto-Seite über den Link oben, landen die Daten wieder in diesem Tab. <span id="money">Das Lesezeichen überträgt auch dein Guthaben, auf jeder Seite von Lotto Hessen, solange du angemeldet bist.</span></p>
           <a class="btn" id="bm" draggable="true">An Home Assistant senden</a><p class="small" style="margin:8px 0 0">Sendet an <strong id="bmhost"></strong>. Für eine andere Instanz oder Adresse den Knopf dort neu in die Leiste ziehen.</p>
           <details style="margin-top:12px"><summary>Ohne Lesezeichen, z. B. am Handy</summary><p class="small">Auf der Seite des Scheins alles markieren, kopieren und hier einfügen.</p>
           <label>Kopierter Text<textarea id="paste"></textarea></label><button id="check" style="margin-top:8px">Prüfen</button></details><div class="msg" id="imsg" role="status"></div>`;
 
-  // Läuft auf der Lotto-Seite, erst nach Klick auf das Lesezeichen. Kunden-, Auftrags- und Losnummer bleiben dort.
-  const bookmarklet = () => `javascript:(()=>{const t=(document.querySelector('main')||document.body).innerText;const a=t.search(/\\d+\\s+Tipps?,/);const m=t.match(/Bearbeitungsgeb\\u00fchr:\\s*[\\d.,]+/);const g=document.body.textContent.match(/Guthaben Lotterien:?\\s*(?:Guthaben Schnelles\\s+Spiel:?\\s*)?([\\d.]+,\\d{2})/);const ok=a>=0&&m&&t.includes('Eurojackpot');if(!ok&&!g){alert('Bitte anmelden und einen Eurojackpot-Schein \\u00f6ffnen.');return}const x=ok?'Eurojackpot\\n'+t.slice(a,m.index+m[0].length).replace(/(Spielauftragsnummer|Losnummer):\\s*\\d+/g,''):'';const u='${location.origin}/eurojackpot#import='+encodeURIComponent(x)+(g?'&guthaben='+g[1].replace(/\\./g,'').replace(',','.'):'');let o=null;try{o=window.opener&&!window.opener.closed}catch(e){}if(o)window.open(u,'ha-main-window');else location.href=u})()`;
+  // Läuft auf der Lotto-Seite, erst nach Klick auf das Lesezeichen. Lange Nummern (Kunden-, Auftrags-, Losnummer),
+  // IBAN und E-Mail-Adressen bleiben dort. Die Daten gehen nur an die eigene Home-Assistant-Adresse.
+  function grab(origin) {
+    const jp = /euro\s*-?jackpot/i, body = document.body, main = document.querySelector("main");
+    const t = main && jp.test(main.innerText) ? main.innerText : body.innerText;
+    const hessen = /(^|\.)lotto-hessen\.de$/.test(location.hostname);
+    const clean = (x) => x.replace(/[A-Z]{2}\d{2}(?: ?[\dA-Z]{4}){3,}[ \dA-Z]{0,4}/g, "").replace(/\S+@\S+/g, "").replace(/\d{6,}/g, "");
+    const a = t.search(/\d+\s+Tipps?,/), m = t.match(/Bearbeitungsgebühr:\s*[\d.,]+/);
+    const g = hessen && body.textContent.match(/Guthaben Lotterien:?\s*(?:Guthaben Schnelles\s+Spiel:?\s*)?([\d.]+,\d{2})/);
+    let x = "";
+    if (a >= 0 && m && t.includes("Eurojackpot")) x = "Eurojackpot\n" + clean(t.slice(a, m.index + m[0].length));
+    else if (!hessen && jp.test(t)) x = clean(t.slice(t.search(jp))).slice(0, 12000);
+    if (!x && !g) { alert("Bitte anmelden und einen Eurojackpot-Schein öffnen."); return; }
+    const u = origin + "/eurojackpot#import=" + encodeURIComponent(x) + (g ? "&guthaben=" + g[1].replace(/\./g, "").replace(",", ".") : "");
+    let o = null;
+    try { o = window.opener && !window.opener.closed; } catch (e) { /* kein Zugriff */ }
+    if (o) window.open(u, "ha-main-window"); else location.href = u;
+  }
+  const bookmarklet = () => "javascript:" + encodeURIComponent(`(${grab})(${JSON.stringify(location.origin)})`);
+  const DAY_KEY = { "1": "tue", "4": "fri", "1,4": "both" };
 
   class Base extends HTMLElement {
     _import() {
       const bm = this._q("#bm");
       // Über diesen Namen findet das Lesezeichen den Tab wieder. Home Assistant setzt ihn nach jedem Laden selbst.
-      for (const a of this.shadowRoot.querySelectorAll("#lotto,#play")) if (isLotto(a.href)) a.onclick = (e) => {
+      for (const a of this.shadowRoot.querySelectorAll("#lotto,#play")) a.onclick = (e) => {
+        if (base(a.href) !== base(this._land?.url)) return;
         setBack(this._back?.());
         if (window.name !== "ha-main-window") window.name = "ha-main-window";
         if (window.open(a.href, "eurojackpot_lotto")) e.preventDefault();
@@ -136,6 +160,18 @@
       this._q("#bmhost").textContent = location.origin;
       bm.onclick = (e) => { e.preventDefault(); this._say("#imsg", "Bitte in die Lesezeichenleiste ziehen und dann auf der Lotto-Seite anklicken."); };
       this._q("#check").onclick = () => this._preview(this._q("#paste").value);
+    }
+    _applyLand() {
+      const land = landOf(this._h);
+      if (this._land?.code === land.code && this._land.url === land.url && this._landRoot === this._q("#view")) return;
+      this._land = land;
+      this._landRoot = this._q("#view");
+      for (const e of this.shadowRoot.querySelectorAll(".land")) e.textContent = land.lottery;
+      const set = (sel, fn) => { const e = this._q(sel); if (e) fn(e); };
+      set("#lotto", (e) => { e.href = land.url; });
+      set("#play", (e) => { const own = this._c?.play_url; e.href = /^https:\/\//.test(own || "") ? own : land.url; });
+      set("#exp", (e) => { e.hidden = land.tested; });
+      set("#money", (e) => { e.hidden = land.code !== "he"; });
     }
     _takeHash() {
       if (!location.hash.startsWith("#import=")) return;
@@ -152,15 +188,41 @@
       const box = this._q("#prev");
       if (!t) { box.hidden = true; const d = this._q("#imp"); if (d) d.open = true; this._q("#imsg").scrollIntoView({ block: "center" }); return; }
       box.hidden = false;
+      if (t.draft) { this._draft(box, t); return; }
       box.innerHTML = `<h2>${t.exists ? "Dieser Schein ist schon eingetragen" : "Stimmt dieser Schein?"}</h2><p>${t.rows.length} Reihen, ${DAYS[t.days.join()]}, ${t.draws === 1 ? "1 Ziehung am " + day(t.first) : `${t.draws} Ziehungen vom ${day(t.first)} bis ${day(t.last)}`}. Einsatz ${eur(t.rows.length * 2 * t.draws + t.fee)} inklusive ${eur(t.fee)} Gebühr.</p>
         ${t.rows.map((r) => `<div class="row sm">${balls(r.main, r.euro, [], [])}</div>`).join("")}
         ${t.exists ? "" : `<label style="margin:12px 0">Name<input id="pn" maxlength="60" placeholder="Schein vom ${day(t.first)}"></label>`}
         <div class="act">${t.exists ? "" : `<button id="ps">Schein speichern</button>`}<button class="plain" id="pc">${t.exists ? "Schließen" : "Verwerfen"}</button></div><div class="msg" id="pmsg" role="status"></div>`;
       this._q("#pc").onclick = () => { box.hidden = true; };
       const save = this._q("#ps");
-      if (save) save.onclick = async () => { save.disabled = true; if (await this._run("#pmsg", () => this._call("import_ticket", { text, name: this._q("#pn").value }), "")) { box.hidden = true; this._say(this._q("#imp")?.open === false ? "#bmsg" : "#imsg", "Schein gespeichert."); } else save.disabled = false; };
+      if (save) save.onclick = async () => { save.disabled = true; if (await this._run("#pmsg", () => this._call("import_ticket", { text, name: this._q("#pn").value }), "")) this._saved(box); else save.disabled = false; };
       box.scrollIntoView({ block: "start" });
     }
+    // Text ohne eigene Vorlage: alles ist änderbar, gespeichert wird erst nach dem Prüfen.
+    _draft(box, t) {
+      const nx = val(read(this._h).next_draw), next = nx ? new Date(nx).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }) : "";
+      const first = t.first || next, wd = first ? new Date(first + "T12:00").getDay() : 0;
+      const days = t.days ? DAY_KEY[t.days.join()] : wd === 2 ? "tue" : wd === 5 ? "fri" : "both";
+      const open = [[t.first, "erste Ziehung"], [t.draws, "Anzahl Ziehungen"], [t.days, "Spieltage"], [t.fee, "Gebühr"]].filter(([v]) => v === null).map(([, n]) => n);
+      box.innerHTML = `<h2>Bitte genau prüfen</h2><p>${t.rows.length === 1 ? "1 Reihe" : `${t.rows.length} Reihen`} erkannt. Vergleiche Anzahl und Zahlen mit deinem Schein und ändere, was nicht stimmt.</p>
+        ${open.length ? `<p><strong>Nicht erkannt, bitte selbst eintragen:</strong> ${open.join(", ")}.</p>` : ""}
+        <form id="dform"><label>Reihen, eine pro Zeile<textarea name="numbers" required>${t.rows.map((r) => `${r.main.join(" ")} + ${r.euro.join(" ")}`).join("\n")}</textarea></label>
+        <div class="grid"><label>Name<input name="name" maxlength="60" placeholder="Mein Schein"></label><label>Erste Ziehung<input name="first_draw" type="date" required value="${esc(first)}"></label>
+        <label>Spieltage<select name="days">${[["tue", "Dienstag"], ["fri", "Freitag"], ["both", "Dienstag und Freitag"]].map(([v, n]) => `<option value="${v}" ${v === days ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+        <label>Ziehungen (0 = unbegrenzt)<input name="draws" type="number" min="0" max="520" required value="${t.draws ?? 1}"></label>
+        <label>Gebühr in €<input name="fee" type="number" min="0" max="100" step="0.01" required value="${t.fee ?? 0}"></label></div>
+        <div class="act"><button id="ps">Schein speichern</button><button type="button" class="plain" id="pc">Verwerfen</button></div></form><div class="msg" id="pmsg" role="status"></div>`;
+      this._q("#pc").onclick = () => { box.hidden = true; };
+      this._q("#dform").onsubmit = async (e) => {
+        e.preventDefault();
+        const d = Object.fromEntries(new FormData(e.target)), b = this._q("#ps");
+        b.disabled = true;
+        if (await this._run("#pmsg", () => this._call("add_ticket", { ...d, draws: Number(d.draws), fee: Number(d.fee) }), "")) this._saved(box);
+        else b.disabled = false;
+      };
+      box.scrollIntoView({ block: "start" });
+    }
+    _saved(box) { box.hidden = true; this._say(this._q("#imp")?.open === false ? "#bmsg" : "#imsg", "Schein gespeichert."); }
     _q(s) { return this.shadowRoot.querySelector(s); }
     _form() {
       const f = this._q("#form"), nx = val(read(this._h).next_draw);
@@ -194,7 +256,7 @@
     static getStubConfig() { return { show_form: true }; }
     static getConfigForm() {
       const bool = (name) => ({ name, selector: { boolean: {} } });
-      const T = { title: "Titel", play_url: "Link zur Lotto-Seite", show_tickets: "Scheine anzeigen", show_prizes: "Quoten anzeigen", show_sums: "Einsatz, Gewinne und Guthaben anzeigen", show_import: "Schein von Lotto Hessen holen (Knopf An Home Assistant senden)", show_form: "Schein von Hand eintragen" };
+      const T = { title: "Titel", play_url: "Link zur Lotto-Seite", show_tickets: "Scheine anzeigen", show_prizes: "Quoten anzeigen", show_sums: "Einsatz, Gewinne und Guthaben anzeigen", show_import: "Schein von der Lotto-Seite holen (Knopf An Home Assistant senden)", show_form: "Schein von Hand eintragen" };
       return { schema: [{ name: "title", selector: { text: {} } }, bool("show_tickets"), bool("show_prizes"), bool("show_sums"), bool("show_import"), bool("show_form"), { name: "play_url", selector: { text: {} } }], computeLabel: (x) => T[x.name] };
     }
     getCardSize() { return 6; }
@@ -210,16 +272,17 @@
       const c = this._c || (this._c = {}), sig = signature(h);
       if (!this.shadowRoot) this.attachShadow({ mode: "open" });
       if (!this._q("#view")) {
-        const url = /^https:\/\//.test(c.play_url || "") ? c.play_url : "https://www.eurojackpot.de";
         this.shadowRoot.innerHTML = `<style>${CSS} ha-card{display:block;padding:16px} .foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}</style><ha-card><h2>${esc(c.title || "Eurojackpot")}</h2><div id="view"></div>
-          ${c.show_import === false ? "" : `<div class="msg" id="bmsg" role="status"></div><div id="prev" hidden style="margin-top:12px;border-top:1px solid var(--divider-color);padding-top:14px"></div><details id="imp" style="margin-top:12px;border-top:1px solid var(--divider-color);padding-top:8px"><summary><strong>Schein von Lotto Hessen holen</strong></summary><div style="padding-top:8px">${IMPORT}</div></details>`}
+          ${c.show_import === false ? "" : `<div class="msg" id="bmsg" role="status"></div><div id="prev" hidden style="margin-top:12px;border-top:1px solid var(--divider-color);padding-top:14px"></div><details id="imp" style="margin-top:12px;border-top:1px solid var(--divider-color);padding-top:8px"><summary><strong>Schein von <span class="land"></span> holen</strong></summary><div style="padding-top:8px">${IMPORT}</div></details>`}
           ${c.show_form === false ? "" : `<details id="entry" style="margin-top:12px;border-top:1px solid var(--divider-color);padding-top:8px"><summary><strong>Schein von Hand eintragen</strong></summary>${FORM}</details>`}
-          <div class="foot"><a class="btn plain" href="/eurojackpot">Alle Scheine</a><a class="btn plain" id="play" href="${esc(url)}" target="_blank" rel="noopener">Zur Lotto-Seite</a></div></ha-card>`;
+          <div class="foot"><a class="btn plain" href="/eurojackpot">Alle Scheine</a><a class="btn plain" id="play" target="_blank" rel="noopener">Zur Lotto-Seite</a></div></ha-card>`;
         if (this._q("#bm")) this._import();
         if (this._q("#form")) this._form();
         this._sig = null;
+        this._applyLand();
         if (this._q("#bm") && this.isConnected) this._takeHash();
       }
+      this._applyLand();
       if (sig === this._sig) return;
       this._sig = sig;
       const open = [...this._q("#view").querySelectorAll("details")].map((d) => d.open);
@@ -233,6 +296,7 @@
     set hass(h) {
       this._h = h;
       if (!this.shadowRoot) this._init();
+      this._applyLand();
       const menu = this.shadowRoot.querySelector("ha-menu-button");
       if (menu) { menu.hass = h; menu.narrow = this._narrow; }
       const sig = signature(h);
@@ -250,7 +314,7 @@
        
       </style><header><ha-menu-button></ha-menu-button><span>Eurojackpot</span></header><main>
         <div class="msg" id="bmsg" role="status" style="margin:0"></div><section id="prev" hidden></section><section id="view"></section>
-        <section><h2>Schein von Lotto Hessen holen</h2>${IMPORT}</section>
+        <section><h2>Schein von <span class="land"></span> holen</h2>${IMPORT}</section>
         <section id="manual" hidden><h2>Schein von Hand eintragen</h2>${FORM}</section></main>`;
       this._import();
       this._form();
@@ -262,7 +326,8 @@
         else { b.dataset.sure = 1; b.textContent = `„${b.dataset.name}“ wirklich löschen?`; }
       };
       this._hash = () => {
-        if (!location.hash.startsWith("#import=")) return;
+        // Nach dem Wechsel zum Dashboard gehört der Import der Karte, auch wenn diese Seite noch kurz bestehen bleibt.
+        if (!location.hash.startsWith("#import=") || !/^\/eurojackpot\/?$/.test(location.pathname)) return;
         const back = takeBack();
         if (!back) { this._takeHash(); return; }
         history.replaceState(null, "", back + location.hash);

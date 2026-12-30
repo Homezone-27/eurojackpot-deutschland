@@ -16,6 +16,7 @@ from . import game, panel
 from .api import Client
 from .const import CONF_PAGE_FORM, CONF_SIDEBAR, DOMAIN
 from .coordinator import EurojackpotCoordinator
+from .lands import land_of
 
 PLATFORMS = [Platform.SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -62,10 +63,15 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
                            "draws": d["draws"] or None, "fee": d["fee"]}, d["name"])
 
     async def import_text(call: ServiceCall) -> dict:
+        code, _land = land_of(coordinator().config_entry.options)
         try:
-            ticket = game.parse_lotto_text(call.data["text"])
+            ticket = game.read_ticket(call.data["text"], code)
         except game.TicketError as err:
             raise ServiceValidationError(str(err)) from err
+        if ticket.pop("draft", False):
+            if call.data["preview"]:
+                return {**ticket, "draft": True}
+            raise ServiceValidationError("Dieser Text lässt sich nicht sicher lesen. Bitte in der Vorschau prüfen oder von Hand eintragen.")
         if call.data["preview"]:
             exists = any(t["id"] == game.ticket_id(ticket) for t in coordinator().tickets)
             return {**ticket, "last": game.last_date(ticket).isoformat(), "exists": exists}

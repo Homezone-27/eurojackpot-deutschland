@@ -13,8 +13,9 @@ from homeassistant.util import dt as dt_util
 
 from . import game
 from .api import ApiError, Client
-from .const import (CONF_DEADLINE, CONF_NOTIFY, CONF_NOTIFY_LOSS, CONF_REMINDER, DEFAULT_DEADLINE, DOMAIN,
+from .const import (CONF_DEADLINE, CONF_NOTIFY, CONF_NOTIFY_LOSS, CONF_REMINDER, DOMAIN,
                     EVENT_DRAW, EVENT_RESULT, FETCH_PER_REFRESH, HISTORY_DAYS)
+from .lands import TESTED, land_of
 
 _LOGGER = logging.getLogger(__name__)
 SLOW, FAST = timedelta(hours=3), timedelta(minutes=10)
@@ -135,7 +136,7 @@ class EurojackpotCoordinator(DataUpdateCoordinator[dict]):
 
     # Auswertung -----------------------------------------------------------
     def _deadline(self, day: date) -> datetime:
-        t = time.fromisoformat(self.config_entry.options.get(CONF_DEADLINE, DEFAULT_DEADLINE))
+        t = time.fromisoformat(self.config_entry.options.get(CONF_DEADLINE) or land_of(self.config_entry.options)[1].deadline)
         return datetime.combine(day, t, self.tz)
 
     def _build(self, now: datetime) -> dict:
@@ -153,7 +154,10 @@ class EurojackpotCoordinator(DataUpdateCoordinator[dict]):
                             "stake": game.stake(t, len(drawn)), "result": results[-1] if results else None,
                             "results": results})
         spent, won = (round(sum(t[k] for t in tickets), 2) for k in ("stake", "winnings"))
-        return {"last": self.draws[max(self.draws)] if self.draws else None, "next": nxt,
+        code, land = land_of(self.config_entry.options)
+        return {"state": {"state_code": code, "state_name": land.name, "lottery": land.lottery, "lotto_url": land.url,
+                          "import_tested": code in TESTED},
+                "last": self.draws[max(self.draws)] if self.draws else None, "next": nxt,
                 "deadline": self._deadline(nxt.date()), "jackpot": self.jackpots.get(nxt.date().isoformat()),
                 "tickets": tickets, "stake": spent, "winnings": won, "account": self.account, "balance": round(won - spent, 2)}
 
